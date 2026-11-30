@@ -24,6 +24,8 @@ main{padding:18px 28px 28px}
 .tip{font-size:14px;color:var(--mut);line-height:1.7}
 .btn{border:0;border-radius:18px;padding:15px 28px;font-size:19px;min-height:58px;background:var(--ac);color:#fff;font-weight:700;box-shadow:0 3px 0 #b85f1f}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b85f1f}
+.sfix{position:fixed;left:14px;bottom:14px;z-index:40;border:0;border-radius:999px;padding:9px 15px;font-size:15px;font-weight:700;background:rgba(255,243,230,.92);color:#b85f1f;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap}
+.sfix.busy{opacity:.5}
 .btn.ghost{background:var(--soft);color:var(--ac);box-shadow:none}
 .btn.teal{background:var(--ac2);box-shadow:0 3px 0 #1f7469}
 .btn.night{background:var(--night);box-shadow:0 3px 0 #29336a}
@@ -254,8 +256,9 @@ select{font-size:16px;padding:8px 10px;border-radius:12px;border:1.5px solid #f0
 <main id="main"></main>
 <div id="rot"><div style="font-size:90px">📱↻</div><p>请把 iPad 横过来使用</p></div>
 
+<button class="sfix" id="sfix" title="声音变小或没声音时点一下">🔊 恢复声音</button>
 <audio id="A" preload="auto" playsinline></audio>
-<script src="../assets/lbdata.7c40b3184b.js"></script>
+<script src="../assets/lbdata.1131dfeffd.js"></script>
 <script>
 const ENV = __LB.ENV;
 // ===== 插画引擎：角色 + 场景（SVG） =====
@@ -508,14 +511,19 @@ const ASR_ERR = {
   "audio-capture":"麦克风被别的程序占用了",
   "language-not-supported":"没有英语语音识别：设置 → 通用 → 键盘 → 听写语言，勾上英语",
   "network":"语音识别要联网，请检查网络"};
+const HARD_ERR = new Set(["not-allowed","service-not-allowed","language-not-supported"]);   // 只有这几种是真的用不了
+function asrOn(){ ASR_STATE = ASR ? "unknown" : "off"; ASR_WHY = ASR ? "" : ASR_WHY; ASR_MISS = 0; ASR_SOFT = 0; MIC.state = MIC.state==="off" ? "unknown" : MIC.state; }
+let ASR_SOFT = 0;   // 麦克风被占用 / 没响应 这类临时问题的次数
 function asrOff(why){ ASR_STATE="off"; ASR_WHY=why; diag("语音识别不可用："+why); }
 function micRelease(){ try{ if(MIC.stream) MIC.stream.getTracks().forEach(t=>t.stop()); }catch(e){} MIC.stream=null; }
 // ---- iPad 音量：用过麦克风/语音识别后，系统会停在“通话”音量（明显变小）。
 // 听的时候才切到“边放边录”，听完马上切回“播放”，并让音频引擎休息，音量就回到正常。
 const ASESS = (()=>{ try{ return navigator.audioSession || (window.parent!==window && window.parent.navigator.audioSession) || null; }catch(e){ return navigator.audioSession||null; } })();
-let LISTENING = 0;
-function sessSet(t){ try{ if(ASESS && ASESS.type!==t) ASESS.type=t; }catch(e){} }
-function sessRec(){ LISTENING=1; sessSet("play-and-record"); }
+let LISTENING = 0, SESS_ON = !!ASESS;   // 识别出过问题就整页不再动音频模式
+function sessSet(t){ if(!SESS_ON) return; try{ if(ASESS.type!==t) ASESS.type=t; }catch(e){} }
+// 听之前交还给系统默认（auto）：语音识别在默认模式下最稳；听完再切回“播放”保证音量
+function sessRec(){ LISTENING=1; sessSet("auto"); }
+function sessOff(){ SESS_ON=false; try{ if(ASESS) ASESS.type="auto"; }catch(e){} diag("音频模式切换已关闭（识别出过问题）"); }
 function sessPlay(){ LISTENING=0; micRelease(); sessSet("playback"); ctxIdle(); }
 let CTX_IDLE_T=0;
 function ctxIdle(ms){ clearTimeout(CTX_IDLE_T); CTX_IDLE_T=setTimeout(()=>{ try{ if(!LISTENING && MIC.ctx && MIC.ctx.state==="running") MIC.ctx.suspend(); }catch(e){} }, ms||900); }
@@ -527,9 +535,9 @@ function asrWarm(){
   if(!ASR || ASR_STATE!=="unknown" || ASR_WARMING) return; ASR_WARMING=true;
   try{ const r=new ASR(); r.lang="en-US";
     r.onstart=()=>{ ASR_STATE="ok"; ASR_MISS=0; try{ r.abort(); }catch(e){} };
-    r.onerror=ev=>{ const er=ev.error||""; if(ASR_ERR[er] && er!=="network") asrOff(ASR_ERR[er]); };
-    r.onend=()=>{ ASR_WARMING=false; sessPlay(); };
-    sessRec(); r.start(); }catch(e){ ASR_WARMING=false; sessPlay(); }
+    r.onerror=ev=>{ const er=ev.error||""; diag("asr warm error: "+er); if(HARD_ERR.has(er)) asrOff(ASR_ERR[er]); };
+    r.onend=()=>{ ASR_WARMING=false; if(!LISTENING) sessSet("playback"); };
+    r.start(); }catch(e){ ASR_WARMING=false; }
 }
 let TURN = null;
 const PASS = 0.8;
@@ -549,6 +557,20 @@ function matchScore(T, H){
 }
 // ---- 麦克风（没有语音识别时用） ----
 const MIC = {stream:null, ctx:null, state:"unknown"};
+// ---- 🔊 恢复声音：一键把音频全部重置（麦克风关掉、音频模式切换一下、音频引擎和播放器重建）
+async function soundFix(btn){
+  if(btn) btn.classList.add("busy");
+  micRelease();
+  const sess=[navigator.audioSession]; try{ if(window.parent!==window) sess.push(window.parent.navigator.audioSession); }catch(e){}
+  for(const S of sess){ if(!S) continue; try{ S.type="transient"; }catch(e){} }
+  try{ if(MIC.ctx){ const c=MIC.ctx; MIC.ctx=null; c.close(); } }catch(e){}
+  await sleep(150);
+  for(const S of sess){ if(!S) continue; try{ S.type="playback"; }catch(e){} }
+  try{ const C=window.AudioContext||window.webkitAudioContext; if(C){ MIC.ctx=new C(); MIC.ctx.resume(); } }catch(e){}
+  try{ const wasEnd=A.paused; A.pause(); curUrl=""; A.removeAttribute("src"); A.load(); }catch(e){}
+  LISTENING=0; tone(true);
+  if(btn){ btn.classList.remove("busy"); const t=btn.textContent; btn.textContent="✓ 好了"; setTimeout(()=>btn.textContent=t, 1600); }
+}
 function micPrime(){   // 在点按钮的那一刻调用：iPad 要求声音和麦克风由点击触发
   try{ if(!MIC.ctx){ const C=window.AudioContext||window.webkitAudioContext; if(C) MIC.ctx=new C(); } if(MIC.ctx&&MIC.ctx.state!=="running") MIC.ctx.resume(); }catch(e){}
   if (ASR_STATE==="off"){ if(MIC.state==="unknown"){ sessRec(); micOpen().then(()=>sessPlay()); } }   // 只在第一次要授权，马上关掉，不让麦克风一直开着压低音量
@@ -597,6 +619,7 @@ function addStars(n){ if(!n) return; STAR_N+=n; const el=document.getElementById
 function speakTurn(text, replay, opt){
   opt=opt||{};
   return new Promise(resolve=>{
+    window.__turnText=text;   // 方便测试
     const panel=opt.panel||$("#turn"), subEn=opt.subEn===undefined?document.querySelector("#sub .en"):opt.subEn, refSec=opt.dur||text.split(/\s+/).length*0.45;
     const words=text.split(/\s+/), wordTok=words.map(w=>toks(w).length), T=toks(text);
     let tries=0, over=false, rec=null, timers=[], best=0, lastBlob=null, mode=null, useMicOnce=false;
@@ -614,6 +637,7 @@ function speakTurn(text, replay, opt){
       if(n) n.onclick=()=>finish({score:best, pass:best>=PASS, tries, mode});
       if(a) a.onclick=()=>{ micPrime(); listen(); };
       if(h) h.onclick=async()=>{ clean(); sessPlay(); panel.innerHTML=`<span class="st">🔊 再听一遍…</span>`; await replay(); if(!over) listen(); };
+      const ra=q("t-asr"); if(ra) ra.onclick=()=>{ asrOn(); micPrime(); listen(); };
       if(me) me.onclick=()=>{ if(!lastBlob) return; try{ const u=URL.createObjectURL(lastBlob); const au=new Audio(u); au.play(); au.onended=()=>URL.revokeObjectURL(u); }catch(e){} };
     };
     // 结果：分数 + 一句话 + 星星；过了 1.6 秒后自动下一句
@@ -627,11 +651,11 @@ function speakTurn(text, replay, opt){
       panel.innerHTML=`<div class="fb ${pass?"pass":"fail"}">
         <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?"on":""}" style="animation-delay:${i*0.12}s">★</span>`).join("")}</div>
         <div class="fbt"><div class="say">${say}</div><div class="lab">${label} ${pct}%</div></div>
-        <div class="fbb">${lastBlob?B("t-me","ghost","▶ 听我读的"):""}${pass?B("t-next","next","下一句 →"):B("t-hear","ghost","🔊 原句")+B("t-again","","🎤 再读一次")+(tries>=3?B("t-next","ghost","这句先过 →"):"")}</div></div>`;
+        <div class="fbb">${lastBlob?B("t-me","ghost","▶ 听我读的"):""}${mode==="mic"&&ASR?B("t-asr","ghost","🎤 重新打开识别"):""}${pass?B("t-next","next","下一句 →"):B("t-hear","ghost","🔊 原句")+B("t-again","","🎤 再读一次")+(tries>=3?B("t-next","ghost","这句先过 →"):"")}</div></div>`;
       bind();
       if(pass) later(()=>finish({score:best, pass:true, tries, mode}), 1600);
     }
-    function manual(){ mode="manual"; sessPlay(); panel.innerHTML=`<span class="st mic">🗣 大声跟读</span>${B("t-hear","ghost","🔊 再听一遍")}${B("t-next","next","读完了，下一句 →")}`; bind(); }
+    function manual(){ mode="manual"; sessPlay(); panel.innerHTML=`<span class="st mic">🗣 大声跟读</span>${B("t-hear","ghost","🔊 再听一遍")}${ASR?B("t-asr","ghost","🎤 重新打开识别"):""}${B("t-next","next","读完了，下一句 →")}`; bind(); }
     function listening(extra){ panel.innerHTML=`<div class="lis"><span class="micdot">🎤</span><span class="st mic">轮到你读了</span><span class="meter"><i id="t-lv"></i></span>${extra||""}</div>`; }
     // 方式一：语音识别
     function viaASR(){
@@ -656,7 +680,13 @@ function speakTurn(text, replay, opt){
           const lv=q("t-lv"); if(lv) lv.style.width=Math.round(30+70*sc.score)+"%";
           if(sc.score>=0.999){ try{ r.stop(); }catch(e){} judge(); } };
         r.onerror=ev=>{ const er=ev.error||""; diag("asr error: "+er);
-          if(!started && ASR_ERR[er]){ rec=null; clean(); if(er==="network") { ASR_WHY=ASR_ERR[er]; useMicOnce=true; } else asrOff(ASR_ERR[er]); tries--; listen(); } };
+          if(!started && (ASR_ERR[er] || er==="aborted" || er==="no-speech")){ rec=null; clean(); tries--;
+            if(HARD_ERR.has(er)) asrOff(ASR_ERR[er]);
+            else if(er==="no-speech"){ return listen(); }
+            else { ASR_SOFT++; if(SESS_ON) sessOff();               // 先关掉音频模式切换再试一次
+              if(ASR_SOFT>=4){ ASR_WHY=ASR_ERR[er]||"语音识别启动失败"; useMicOnce=true; }
+              return setTimeout(()=>{ if(!over) listen(); }, 450); }
+            listen(); } };
         r.onend=()=>{ if(rec!==r) return; rec=null; if(judged||over) return;
           const el=Date.now()-t0, quiet=lastRes?Date.now()-lastRes:el;
           // 系统在停顿处结束了识别，但孩子可能还在读：没读全、没超时、刚才还在说话，就接着听
@@ -664,9 +694,9 @@ function speakTurn(text, replay, opt){
           judge(); };
         try{ r.start(); }catch(e){ if(!started){ clean(); diag("asr start: "+(e&&e.message)); ASR_WHY="语音识别启动失败"; useMicOnce=true; tries--; listen(); } else judge(); }
       };
-      startRec();
+      later(startRec, 180);   // 等音频模式切换完成再开始听
       // 10 秒都没启动（第一次可能在等授权）：这一句先用麦克风；连续 3 句都这样才认为用不了
-      later(()=>{ if(!started && !judged){ const r=rec; rec=null; try{ r&&r.abort(); }catch(e){} clean(); ASR_MISS++; if(ASR_MISS>=3) asrOff("语音识别一直没有响应（可能是听写没打开，或网络不通）"); else { ASR_WHY="语音识别没有响应"; useMicOnce=true; } tries--; listen(); } }, 10000);
+      later(()=>{ if(!started && !judged){ const r=rec; rec=null; try{ r&&r.abort(); }catch(e){} clean(); ASR_MISS++; if(SESS_ON) sessOff(); if(ASR_MISS>=3) asrOff("语音识别一直没有响应（可能是听写没打开，或网络不通）"); else { ASR_WHY="语音识别没有响应"; useMicOnce=true; } tries--; listen(); } }, 10000);
       // 说过话以后安静 2.2 秒，就算读完
       const tick=setInterval(()=>{ if(judged||over){ clearInterval(tick); return; }
         if((lastRes && Date.now()-lastRes>2200) || Date.now()-t0>maxMs){ clearInterval(tick); const r=rec; rec=null; try{ r&&r.stop(); }catch(e){} judge(); } }, 250);
@@ -730,15 +760,20 @@ function playRange(ep, start, end){
   return new Promise(resolve=>{
     stopAudio(); if(!LISTENING) sessSet("playback"); const id = playId; const url = srcFor(ep); curAudioEp = ep;
     if (curUrl!==url){ curUrl=url; A.src=url; A.load(); }
+    let retry=false;
     const p = A.play(); if (p && p.catch) p.catch(()=>{});
     const go = ()=>{ if(id!==playId) return resolve(false); try{ A.currentTime=Math.max(0,start-0.25); }catch(e){}   // 提前 0.25 秒（段与段之间至少 0.6 秒静音），避免开头被吞
       const pp=A.play(); if(pp&&pp.catch) pp.catch(()=>{});
+      const t0=A.currentTime;   // 1.8 秒还没往前走（声音卡住了）：重新载入再放一次
+      if(!retry) setTimeout(()=>{ if(id===playId && A.currentTime<=t0+0.05 && !A.ended){ diag("audio stalled, reloading"); retry=true; clearInterval(segTimer); curUrl=url; A.src=url; A.load(); A.addEventListener("loadedmetadata", go, {once:true}); } }, 1800);
       segTimer = setInterval(()=>{ if(id!==playId){ clearInterval(segTimer); return resolve(false);} if(A.currentTime>=end+0.05||A.ended){ clearInterval(segTimer); segTimer=null; A.pause(); resolve(true);} }, 40); };
     if (A.readyState>=1) go(); else A.addEventListener("loadedmetadata", go, {once:true});
   });
 }
-const K = (ep,k) => IDX["ep"+ep][k];
-function playKey(ep, k){ const x=K(ep,k); return playRange(ep, x[0], x[0]+x[1]); }
+// 单词读音单独放在 wd<集>.mp3（正常语速合成后放慢，开头不会多出“a / the”）
+const WD = (typeof __LB!=="undefined" && __LB.WD) || {};
+const K = (ep,k) => { const o=WD["ep"+ep]; if(o&&o[k]) return [o[k][1], o[k][2]]; return IDX["ep"+ep][k]; };
+function playKey(ep, k){ const o=WD["ep"+ep]; if(o&&o[k]) return playRange(o[k][0], o[k][1], o[k][1]+o[k][2]); const x=K(ep,k); return playRange(ep, x[0], x[0]+x[1]); }
 function storyLines(e){ const L=[]; e.scenes.forEach((sc,i)=>sc.lines.forEach(([spk,txt],j)=>{ const x=K(e.ep,`s${i}l${j}`); L.push({i,j,spk,txt,start:x[0],dur:x[1]}); })); return L; }
 function storyEnd(e){ const x=K(e.ep,"end"); return x[0]+x[1]; }
 
@@ -827,6 +862,7 @@ function confetti(){ const c=document.createElement("div"); c.className="confett
 
 // ---------- 导航 ----------
 let VIEW = "home";
+$("#sfix").onclick=ev=>soundFix(ev.currentTarget);
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ if(SES && !SES.fin && !confirmLeave()) return; SES=null; go(b.dataset.v); });
 function confirmLeave(){ return true; }
 function go(v){ stopAudio(); VIEW=v; document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v)); ({home:vHome, cal:vCal, role:vRole, lib:vLib, words:vWords, gram:vGram, guide:vGuide})[v](); hstat(); window.scrollTo(0,0); }
