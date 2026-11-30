@@ -1242,7 +1242,7 @@ function vKd(){
 }
 
 // 这个孩子的头像（形象图放好了才有）：打卡成功时出来
-const KIDAV=(()=>{ const k=(location.pathname.match(/\/(xinyuan|youran)\//)||[])[1]; return (""&&k)?"../assets/avatar-"+k+".png?v=":""; })();
+const KIDAV=(()=>{ const k=(location.pathname.match(/\/(xinyuan|youran)\//)||[])[1]; return ("1"&&k)?"../assets/avatar-"+k+".webp?v=823eb132":""; })();
 document.addEventListener("touchstart", ()=>{}, {passive:true});
 // ---------- 打卡流程 ----------
 function startSes(d, kind){

@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>秦悠然的英语日课</title>
 <meta name="apple-mobile-web-app-title" content="悠然英语">
+<link rel="apple-touch-icon" href="../assets/icon-youran.png">
 <style>
 @font-face{font-family:'Andika';src:url(../assets/andika.e4fe2ae5f9.woff2) format('woff2');font-display:swap}
 :root{
@@ -137,8 +138,9 @@ body.tab-today #edge{opacity:0}
 .trow .n{color:var(--label2);text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
 .legend{font-size:13px;color:var(--label2);margin-top:4px;line-height:1.5}
 /* 孩子自己的形象，站在场景里 */
-.kid{position:absolute;right:30px;bottom:-6px;width:210px;pointer-events:none;filter:drop-shadow(0 10px 20px rgba(20,30,60,.22));animation:kidIn .7s var(--bounce) .15s both}
-.kid img{width:100%;display:block}
+.kid{position:absolute;right:40px;bottom:10px;width:min(320px,26vw);pointer-events:none;filter:drop-shadow(0 10px 20px rgba(20,30,60,.22));animation:kidIn .7s var(--bounce) .15s both}
+.kid img{width:100%;display:block;max-height:calc(100dvh - 470px);object-fit:contain;object-position:bottom}
+.kid:after{content:"";position:absolute;left:18%;right:18%;bottom:-6px;height:18px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.28),transparent 70%);z-index:-1}
 @keyframes kidIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 /* 完成章 */
 .stamp{position:absolute;right:22px;top:20px;width:104px;height:104px;border-radius:50%;border:4px solid var(--red);color:var(--red);
@@ -235,7 +237,7 @@ textarea{width:100%;height:96px;border:0;border-radius:16px;padding:12px;font-si
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--label2)}
 #rot{display:none;position:fixed;inset:0;background:#F2F2F7;z-index:99;align-items:center;justify-content:center;flex-direction:column;font-size:24px;text-align:center}
 @media (orientation:portrait){#rot{display:flex}}
-@media (max-width:1180px){.tdy{grid-template-columns:480px 1fr}.slot.mini,.chip{width:340px}.slot .what{font-size:34px}.kid{width:170px}}
+@media (max-width:1180px){.tdy{grid-template-columns:480px 1fr}.slot.mini,.chip{width:340px}.slot .what{font-size:34px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.15s!important}
   .pane.enter{animation:none}button:active{transform:none}
@@ -485,7 +487,7 @@ const SUBNAMES = {
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on"), 2600); }
 // 这个孩子是谁：按地址里的 xinyuan / youran 认；预览页没有孩子，就不显示形象
 const KID=(location.pathname.match(/\/(xinyuan|youran)\//)||[])[1]||"";
-const KIDIMG=(""&&KID)?{xinyuan:["assets/avatar-xinyuan.png?v=","assets/kid-xinyuan.png?v="], youran:["assets/avatar-youran.png?v=","assets/kid-youran.png?v="]}[KID]:null;   // 两个孩子的形象图放好了才显示
+const KIDIMG=("1"&&KID)?{xinyuan:["../assets/avatar-xinyuan.webp?v=823eb132","../assets/kid-xinyuan.webp?v=823eb132"], youran:["../assets/avatar-youran.webp?v=823eb132","../assets/kid-youran.webp?v=823eb132"]}[KID]:null;   // 两个孩子的形象图放好了才显示
 document.addEventListener("touchstart", ()=>{}, {passive:true});   // iPad 上让按钮一按下就有反馈
 const RM=matchMedia("(prefers-reduced-motion: reduce)");
 // 选中的标签下面那块白色胶囊，用弹簧滑过去；第一次直接放好

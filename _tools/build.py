@@ -88,9 +88,10 @@ def build_kid(src, slug, name, short):
     s = inject_head(src, slug)
     s = sub1(s, 'f.src=k+".html";', 'f.src=k+".html";')   # 听力营 lb.html is the child's own copy, same folder
     s = sub1(s, 'return "audio/"+key;', 'return "../audio/"+key;')
-    s = s.replace("url(assets/", "url(../assets/")
+    s = s.replace("url(assets/", "url(../assets/").replace('"assets/', '"../assets/')   # 孩子形象图等放在仓库根目录的 assets/
     s = re.sub(r"<title>[^<]*</title>",
-               '<title>%s的英语日课</title>\n<meta name="apple-mobile-web-app-title" content="%s">' % (name, short),
+               '<title>%s的英语日课</title>\n<meta name="apple-mobile-web-app-title" content="%s">\n'
+               '<link rel="apple-touch-icon" href="../assets/icon-%s.png">' % (name, short, slug),
                s, count=1)
     s = sub1(s, '<header>\n  <nav class="tabs"',
              '<header>\n  <div class="who">%s</div>\n  <nav class="tabs"' % name)
@@ -107,15 +108,25 @@ CHOOSER = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>英语日课</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-font-family:-apple-system,"PingFang SC",sans-serif;background:#faf7f0;color:#222}
-h1{font-size:28px;margin:0 0 32px}
-a{display:block;width:280px;margin:10px;padding:26px 0;text-align:center;font-size:30px;font-weight:700;
-text-decoration:none;color:#222;background:#fff;border:2px solid #e4ddcc;border-radius:22px}
-</style></head><body>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;
+font-family:-apple-system,"SF Pro Display","PingFang SC",sans-serif;color:#1D1D1F;-webkit-font-smoothing:antialiased;
+background:radial-gradient(circle at 20% 20%,#D9ECFF 0,transparent 45%),radial-gradient(circle at 80% 80%,#EFE3FF 0,transparent 45%),#F4F6FB}
+h1{font-size:40px;font-weight:800;letter-spacing:-.025em;margin:0}
+.row{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+a{display:flex;flex-direction:column;align-items:center;gap:14px;width:250px;padding:28px 20px 24px;text-decoration:none;color:#1D1D1F;
+background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+border:1px solid rgba(255,255,255,.75);border-radius:34px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 14px 40px rgba(20,30,60,.12);
+transition:transform .12s ease-out}
+a:active{transform:scale(.97)}
+a img{width:150px;height:150px;border-radius:50%;box-shadow:0 0 0 4px #fff,0 10px 24px rgba(20,30,60,.16)}
+a b{font-size:28px;font-weight:700}
+</style></head><body ontouchstart="">
 <h1>英语日课</h1>
-<a href="xinyuan/">秦心远</a>
-<a href="youran/">秦悠然</a>
+<div class="row">
+<a href="xinyuan/"><img src="assets/avatar-xinyuan.webp" alt=""><b>秦心远</b></a>
+<a href="youran/"><img src="assets/avatar-youran.webp" alt=""><b>秦悠然</b></a>
+</div>
 </body></html>
 """
 
