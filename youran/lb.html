@@ -313,6 +313,11 @@ h1,h2,h3{letter-spacing:-.02em}
 .rcol h4{color:var(--ink)}
 .roles button{border:0;background:rgba(255,255,255,.86);box-shadow:inset 0 0 0 1px var(--line)}
 .roles button.on{background:#fff;box-shadow:inset 0 0 0 2.5px var(--blue)}
+.roles button.full{opacity:.45}
+.roles button.lock{opacity:.55}.roles button.lock.on{opacity:1}
+.roles button.nope{animation:shake .42s ease both}
+.rhint{min-height:22px;margin:0 6px 8px;font-size:15px;font-weight:600;color:var(--bad)}
+.rhint.on{animation:fade .25s ease both}
 .stimer b{color:var(--ink)}
 /* 选项和卡片：去掉粗边框，用细描边 */
 .wc,.pat,.kb,.gb,.kw,.kexb,.gopt,.qopt{border:0!important;background:rgba(255,255,255,.86);box-shadow:inset 0 0 0 1px var(--line)}
@@ -1246,9 +1251,19 @@ const KIDAV=(()=>{ const k=(location.pathname.match(/\/(xinyuan|youran)\//)||[])
 document.addEventListener("touchstart", ()=>{}, {passive:true});
 // ---------- 打卡流程 ----------
 function startSes(d, kind){
-  const r = rec(d);
-  SES = {d, kind, steps:plan(d,kind), i:0, t:r[kind]||0, done:{}, active:false, fin:false};
+  const r = rec(d), steps = plan(d,kind);
+  // 接着上次：做完的步骤、停在哪一步、早上播到第几段（步骤表变了就不用旧记录）
+  const sv = r[kind+"sv"], ok = sv && sv.sig===steps.join(","), done = {};
+  if (ok) (sv.done||[]).forEach(k=>{ if(k<steps.length) done[k]=true; });
+  let i = ok && sv.i<steps.length ? sv.i : 0;
+  if (done[i]){ const f=steps.findIndex((x,k)=>!done[k]); i = f>=0 ? f : 0; }
+  SES = {d, kind, steps, i, t:r[kind]||0, done, active:false, fin:false, pos: ok && !r[kind==="m"?"md":"ed"] ? (sv.pos||0) : 0};
   renderSes();
+}
+function sesSave(){
+  if (!SES) return; const r = rec(SES.d);
+  r[SES.kind+"sv"] = {sig:SES.steps.join(","), i:SES.i, done:Object.keys(SES.done).filter(k=>SES.done[k]).map(Number), pos:SES.pos||0};
+  save(ST);
 }
 function renderSes(){
   STAR_N = 0;
@@ -1260,14 +1275,14 @@ function renderSes(){
     <div class="prog" style="margin-top:10px"><i id="pbar"></i></div></div>
     <div id="body"></div>`;
   drawBar();
-  document.querySelectorAll(".step").forEach(b=>b.onclick=()=>{ SES.i=+b.dataset.i; SES.active=false; renderSes(); });
+  document.querySelectorAll(".step").forEach(b=>b.onclick=()=>{ SES.i=+b.dataset.i; SES.active=false; sesSave(); renderSes(); });
   $("#next").onclick = ()=>nextStep();
   const s = SES.steps[SES.i]; const body = $("#body");
-  const done = ()=>{ SES.done[SES.i]=true; SES.active=false; const b=document.querySelector(`.step[data-i="${SES.i}"]`); if(b) b.classList.add("done"); const n=$("#next"); if(n){ n.className="btn"; n.textContent = SES.i<SES.steps.length-1 ? "完成！下一步 →" : "完成"; } drawBar(); };
+  const done = ()=>{ SES.done[SES.i]=true; SES.active=false; sesSave(); const b=document.querySelector(`.step[data-i="${SES.i}"]`); if(b) b.classList.add("done"); const n=$("#next"); if(n){ n.className="btn"; n.textContent = SES.i<SES.steps.length-1 ? "完成！下一步 →" : "完成"; } drawBar(); };
   if (SES.steps[SES.i]==="loop" || SES.steps[SES.i]==="show") $("#next").style.display="none";
   ({show:stepShow, words:stepWords, blind:stepBlind, text:stepText, echo:stepEcho, pats:stepPats, gram:stepGram, quiz:stepQuiz, role:stepRole, game:stepGame, loop:stepLoop, kd:stepKd, kdt:stepKdt})[s](body, e, done);
 }
-function nextStep(){ if (SES.i < SES.steps.length-1){ SES.i++; SES.active=false; renderSes(); } }
+function nextStep(){ if (SES.i < SES.steps.length-1){ SES.i++; SES.active=false; sesSave(); renderSes(); } }
 
 // 1. 今日新词
 function stepWords(body, e, done){
@@ -1313,17 +1328,31 @@ function lineRunner(body, e, done, role){
   const L = storyLines(e);
   const cnt = {}; L.forEach(l=>{ if(l.spk!=="N") cnt[l.spk]=(cnt[l.spk]||0)+1; });
   const roles = Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
-  let mine = new Set(role ? ((SES && SES.roles) ? SES.roles.filter(r=>roles.includes(r)) : []) : []); if (role && !mine.size) mine.add(roles[0]);
+  const MAXR = Math.min(2, roles.length);   // 最多两个人一起演
+  let mine = new Set(role ? ((SES && SES.roles) ? SES.roles.filter(r=>roles.includes(r)).slice(0,MAXR) : []) : []); if (role && !mine.size) mine.add(roles[0]);
+  let playing = false;
   body.innerHTML = `<div class="split"><div class="lcol">` + stageHTML() + `<div class="sub" id="sub"><div class="who"></div><div class="en">${role?"选好角色，按 ▶ 开始":"按 ▶ 开始，每句听完大声跟读"}</div><div class="cn"></div></div>
     <div class="ctrl"><button class="btn" id="go">▶ 开始${role?"表演":"跟读"}</button><button class="btn ghost" id="stop">⏹ 停止</button><span class="yourturn" id="tm" style="min-width:200px;align-self:center"></span><span class="starbox" id="starbox"></span></div>
     <div class="turn" id="turn"></div></div>
-    <div class="rcol">` + (role ? `<h4>选角色（可以选两个）</h4><p class="tip" style="margin:0 6px 10px">点一下选中、再点一下取消。轮到选中的角色说话时声音会停下来，换你来说！两个孩子可以各演一个，旁白和其他角色由 iPad 来演。</p><div class="roles">${roles.map(r=>`<button data-r="${r}" class="${mine.has(r)?'on':''}">${avatar(r)} ${NAMES[r]} <small style="margin-left:auto;color:var(--mut)">${cnt[r]} 句</small></button>`).join("")}</div>`
+    <div class="rcol">` + (role ? `<h4>选角色（最多 ${MAXR} 个，已选 <span id="rn">${mine.size}</span> 个）</h4><p class="tip" style="margin:0 6px 10px">点一下选中、再点一下取消。轮到选中的角色说话时声音会停下来，换你来说！两个孩子可以各演一个，旁白和其他角色由 iPad 来演。演的时候不能换，按 ⏹ 停止后再换。</p><p class="rhint" id="rhint"></p><div class="roles">${roles.map(r=>`<button data-r="${r}" class="${mine.has(r)?'on':''}">${avatar(r)} ${NAMES[r]} <small style="margin-left:auto;color:var(--mut)">${cnt[r]} 句</small></button>`).join("")}</div>`
       : `<h4>逐句跟读</h4><div class="lines">${L.map((l,n)=>`<div class="ln" data-n="${n}"><span class="who">${NAMES[l.spk]}</span><span class="en">${esc(l.txt)}</span></div>`).join("")}</div>`) + `</div></div>`;
   const box = $("#stage"); drawStage(box, e, 0, null);
   let run = 0;
-  body.querySelectorAll(".roles button[data-r]").forEach(b=>b.onclick=()=>{ const r=b.dataset.r; if(mine.has(r)){ if(mine.size>1) mine.delete(r); } else mine.add(r); if(SES) SES.roles=[...mine]; b.classList.toggle("on", mine.has(r)); });
+  const rbtns = [...body.querySelectorAll(".roles button[data-r]")];
+  const rhint = t=>{ const h=$("#rhint"); if(!h) return; h.textContent=t; h.classList.remove("on"); void h.offsetWidth; if(t) h.classList.add("on"); };
+  const rpaint = ()=>{ rbtns.forEach(b=>{ const on=mine.has(b.dataset.r); b.classList.toggle("on", on); b.classList.toggle("full", !on && mine.size>=MAXR); b.classList.toggle("lock", playing); }); tx("#rn", String(mine.size)); };
+  const rlock = v=>{ playing=v; rpaint(); };
+  rbtns.forEach(b=>b.onclick=()=>{ const r=b.dataset.r;
+    if (playing){ rhint("正在演，先按 ⏹ 停止，再换角色"); return; }
+    if (mine.has(r)) mine.delete(r);
+    else if (mine.size>=MAXR){ rhint(`最多选 ${MAXR} 个角色，先点掉一个再选`); b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); return; }
+    else mine.add(r);
+    rhint(""); if(SES) SES.roles=[...mine]; rpaint(); });
+  rpaint();
   const scores=[];
-  $("#go").onclick = async ()=>{ const my=++run; scores.length=0; micPrime(); if(TURN) TURN.abort();
+  $("#go").onclick = async ()=>{
+    if (role && !mine.size){ rhint("先在右边选一个角色"); return; }
+    const my=++run; scores.length=0; micPrime(); if(TURN) TURN.abort(); if (role){ rhint(""); rlock(true); }
     for (let n=0;n<L.length;n++){ if(my!==run||!body.isConnected) return; const l=L[n];
       drawStage(box, e, l.i, l.spk); tx("#sub .who", NAMES[l.spk]); tx("#sub .en", l.txt); tx("#sub .cn", e.scenes[l.i].cn);
       body.querySelectorAll(".ln").forEach(x=>{ const on=+x.dataset.n===n; x.classList.toggle("cur",on); if(on) x.scrollIntoView({block:"center",behavior:"smooth"}); });
@@ -1337,11 +1366,12 @@ function lineRunner(body, e, done, role){
         const r = await speakTurn(l.txt, ()=>playRange(e.ep, l.start, l.start+l.dur), {dur:l.dur});
         if(SES) SES.active=false; tx("#tm", ""); if(r.aborted||my!==run||!body.isConnected) return; scores.push(r); } else await sleep(300);
     }
+    if (role) rlock(false);
     tx("#tm", role ? "🎉 演出成功！换个角色再来一次吧" : "🎉 全部跟读完成！");
     const sc=scores.filter(x=>x.mode==="asr"||x.mode==="mic");
     $("#turn").innerHTML = sc.length ? `<span class="st">这一轮得了 ⭐ ${STAR_N} 颗　一次就过 ${sc.filter(x=>x.pass&&x.tries===1).length} / ${sc.length} 句</span>` : "";
     done(); };
-  $("#stop").onclick = ()=>{ run++; if(TURN) TURN.abort(); stopAudio(); if(SES) SES.active=false; $("#turn").innerHTML=""; };
+  $("#stop").onclick = ()=>{ run++; if(TURN) TURN.abort(); stopAudio(); if(SES) SES.active=false; $("#turn").innerHTML=""; if (role) rlock(false); };
 }
 function stepEcho(body, e, done){ lineRunner(body, e, done, false); }
 function stepRole(body, e, done){ lineRunner(body, e, done, true); }
@@ -1588,6 +1618,7 @@ function stepShow(body, e, done){
   const playItem = async (n, my)=>{
     if (!alive(my)) return;
     detach(); const it = items[n % items.length];
+    if (SES && !SES.fin){ SES.pos = n % items.length; sesSave(); }
     tx("#nowp", label(it)); tx("#nextp", label(items[(n+1) % items.length]));
     let ok = true;
     if (it.type==="story"){
@@ -1621,7 +1652,9 @@ function stepShow(body, e, done){
     if (SES && SES.t>=tgt() && !SES.fin){ done(); finish(); return; }
     await sleep(1500); await hold(); playItem(n+1, my);
   };
-  $("#go").onclick = ()=>{ run++; lock(); paused=false; SES.active=true; $("#sc1").style.display="none"; $("#sc2").style.display=""; playItem(0, run); };
+  const from = SES && SES.pos ? SES.pos % items.length : 0;
+  if (from){ tx("#sub .en", "上次听到：" + label(items[from])); tx("#sub .cn", "点一下接着往下听，已经听的时间都记着"); tx("#nextp", label(items[from])); tx("#go", "▶ 接着播放"); }
+  $("#go").onclick = ()=>{ run++; lock(); paused=false; SES.active=true; $("#sc1").style.display="none"; $("#sc2").style.display=""; playItem(from, run); };
   $("#pause").onclick = ()=>{ paused=true; SES.active=false; A.pause(); };
   $("#resume").onclick = ()=>{ paused=false; SES.active=true; if(segTimer){ const p=A.play(); p&&p.catch&&p.catch(()=>{}); } };
 }
