@@ -237,6 +237,83 @@ textarea{width:100%;height:96px;border:0;border-radius:16px;padding:12px;font-si
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--label2)}
 #rot{display:none;position:fixed;inset:0;background:#F2F2F7;z-index:99;align-items:center;justify-content:center;flex-direction:column;font-size:24px;text-align:center}
 @media (orientation:portrait){#rot{display:flex}}
+
+/* ===== 新结构：今日 / 学习库 / 进度 + 专注模式 ===== */
+:root{--ringbg:rgba(29,29,31,.1)}
+.subw.hide{display:none}
+.gear{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--edge);background:var(--glass);-webkit-backdrop-filter:var(--mat);backdrop-filter:var(--mat);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 28px rgba(20,30,60,.12);color:#3A3A3F;flex:none}
+.subw.hide + .gear{margin-left:auto}
+.gear svg{width:26px;height:26px}.gear.on{background:#fff;color:var(--blue)}
+body.night .gear{background:var(--glass-dk);border-color:rgba(255,255,255,.2);color:#fff}
+.sub .back{color:var(--blue);font-weight:600}
+.sub .here{padding:0 16px 0 2px;font-weight:700;font-size:16px;align-self:center;white-space:nowrap}
+#fbar{position:fixed;top:14px;left:20px;z-index:25;display:none;align-items:center;gap:12px;pointer-events:none}
+#fbar>*{pointer-events:auto}
+body.focus #fbar{display:flex}
+body.focus header{display:none}
+#fx{width:56px;height:56px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);-webkit-backdrop-filter:var(--mat);backdrop-filter:var(--mat);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 28px rgba(20,30,60,.14);display:grid;place-items:center;color:#1D1D1F}
+#fx svg{width:22px;height:22px}
+#ftitle{height:56px;display:flex;align-items:center;padding:0 22px;border-radius:999px;font-weight:700;font-size:17px;border:1px solid var(--edge);background:var(--glass);-webkit-backdrop-filter:var(--mat);backdrop-filter:var(--mat);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 28px rgba(20,30,60,.12)}
+body.focus #edge{opacity:1}
+body.focus #dx-back,body.focus #dx-home,body.focus #dx-toall{display:none}
+/* 今日：三件事的清单 */
+#today{padding:90px 40px 30px}
+.tdy2{position:relative;min-height:calc(100dvh - 120px)}
+.tcol{width:640px;max-width:calc(100% - 300px);display:flex;flex-direction:column;gap:16px;position:relative;z-index:1}
+.tcol .greet{align-self:stretch;padding:20px 24px}
+.greet .gl{display:flex;align-items:center;gap:18px;margin-top:12px}
+.greet .left{font-size:17px;line-height:1.6}
+.ring{width:86px;height:86px;flex:none}
+.ring .rv{animation:ringin 1s var(--spring) both}
+@keyframes ringin{from{stroke-dasharray:0 999}}
+.tasks{border-radius:30px;padding:8px}
+.task{width:100%;display:flex;align-items:center;gap:16px;padding:16px;border:0;background:none;border-radius:22px;text-align:left;font:inherit;color:var(--label);position:relative}
+.task+.task:before{content:"";position:absolute;left:84px;right:16px;top:0;height:1px;background:var(--sep)}
+.task.now{background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(20,30,60,.10)}
+.task.now:before,.task.now+.task:before{display:none}
+.task:active{transform:scale(.985)}
+.task.off{opacity:.6}
+.task .ic{width:52px;height:52px;border-radius:15px}
+.tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tt b{font-size:21px;letter-spacing:-.01em}
+.tt small{font-size:15px;color:var(--label2)}
+.tch{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.tch i{font-style:normal;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(88,86,214,.1);color:var(--indigo)}
+.tch i.ok{background:rgba(52,199,89,.16);color:var(--green)}
+.tch i.ok:before{content:"✓ "}
+.tp{font-size:14px;color:var(--label2);margin-top:5px}
+.task .ahead{margin-top:6px}
+.act{flex:none;display:flex;align-items:center;gap:8px;height:50px;padding:0 22px;border-radius:999px;font-weight:700;font-size:17px;background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px var(--sep);white-space:nowrap}
+.act svg{width:18px;height:18px}
+.act.go{background:#1D1D1F;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.2)}
+.act.ok{background:none;box-shadow:none;color:var(--green);padding:0 4px}
+.act.off{background:none;box-shadow:none;color:var(--label2);font-weight:600}
+.task.fresh .act.ok{animation:okpop .7s var(--bounce) both}
+@keyframes okpop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.tcol .chip{width:100%}
+.tdy2 .kid{right:30px;bottom:0;width:min(330px,28vw)}
+body.night #today .tasks{background:var(--glass-dk);border-color:rgba(255,255,255,.2)}
+body.night #today .task.now{background:rgba(255,255,255,.12);box-shadow:none}
+body.night #today .act{background:rgba(255,255,255,.14);box-shadow:none;color:#fff}
+body.night #today .act.go{background:#fff;color:#1D1D1F}
+body.night #today .act.ok,body.night #today .act.off{background:none}
+body.night #today .tch i{background:rgba(185,182,255,.18)}
+body.night #today .tch i.ok{background:rgba(91,224,126,.18)}
+body.night #today{--ringbg:rgba(255,255,255,.18)}
+/* 学习库 */
+#lib{padding:92px 40px 40px}
+.libw h1{font-size:40px;margin:6px 0 4px 4px;letter-spacing:-.025em}
+.libw .lead{color:var(--label2);margin:0 0 20px 4px;font-size:17px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tile{border-radius:30px;padding:24px;min-height:190px;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:var(--label)}
+.tile:active{transform:scale(.97)}
+.tile .ic{width:60px;height:60px;border-radius:18px;margin-bottom:10px}
+.tile .ic svg{width:32px;height:32px}
+.tile b{font-size:24px;letter-spacing:-.01em}.tile small{font-size:16px;color:var(--label2);line-height:1.5}
+.ic.k{background:linear-gradient(#5AC8FA,#007AFF)} .ic.w{background:linear-gradient(#FF9F7A,#FF453A)}
+.askb.cel{text-align:center;min-width:420px}
+.askb .kidav{width:110px;height:110px;border-radius:50%;display:block;margin:0 auto 10px;box-shadow:0 0 0 4px #fff,0 10px 24px rgba(20,30,60,.2);animation:okpop .7s var(--bounce) .1s both}
+.askr{flex-wrap:wrap}
 @media (max-width:1180px){.tdy{grid-template-columns:480px 1fr}.slot.mini,.chip{width:340px}.slot .what{font-size:34px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.15s!important}
@@ -247,23 +324,52 @@ textarea{width:100%;height:96px;border:0;border-radius:16px;padding:12px;font-si
   body.night #today .slot,body.night #today .glass,body.night #today .chip,body.night .tabs,body.night .subw,body.night header .who{background:#26244F!important}
 }
 @media (prefers-contrast:more){.glass,.slot,.chip,.tabs,.subw{border-color:rgba(0,0,0,.4)!important}}
+.uic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-0.16em;margin:0 .08em}.uic svg{width:100%;height:100%;display:block}
 .who{flex:none;font-size:20px;font-weight:800;color:var(--ink,#222);padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.05);letter-spacing:1px}
 </style>
+<script>// 界面上的表情符号统一换成线条图标（Phosphor，MIT）：把文字里的这些符号就地换成 SVG，内容里的单词图不受影响
+(function(){
+  var P={"▶": "<path d=\"M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z\"/>", "⏸": "<path d=\"M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z\"/>", "⏹": "<path d=\"M216,56V200a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40H200A16,16,0,0,1,216,56Z\"/>", "⏯": "<path d=\"M184,64V192a8,8,0,0,1-16,0V64a8,8,0,0,1,16,0Zm40-8a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,224,56Zm-87.33,58.66L48.48,58.51A15.91,15.91,0,0,0,24,71.85v112.3A15.83,15.83,0,0,0,32.23,198a15.95,15.95,0,0,0,16.25-.53l88.19-56.15a15.8,15.8,0,0,0,0-26.68Z\"/>", "⏭": "<path d=\"M208,40V216a8,8,0,0,1-16,0V146.77L72.43,221.55A15.95,15.95,0,0,1,48,208.12V47.88A15.95,15.95,0,0,1,72.43,34.45L192,109.23V40a8,8,0,0,1,16,0Z\"/>", "🔊": "<path d=\"M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z\"/>", "🎤": "<path d=\"M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z\"/>", "↻": "<path d=\"M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z\"/>", "↩": "<path d=\"M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,45.66L51.31,80H168A64.07,64.07,0,0,1,232,144Z\"/>", "☀": "<path d=\"M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z\"/>", "🌙": "<path d=\"M235.54,150.21a104.84,104.84,0,0,1-37,52.91A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48a104.84,104.84,0,0,1,52.91-37,8,8,0,0,1,10,10,88.08,88.08,0,0,0,109.8,109.8,8,8,0,0,1,10,10Z\"/>", "🎭": "<path d=\"M217,34.8a15.94,15.94,0,0,0-14.82-1.71C188.15,38.55,159.82,47.71,128,47.71S67.84,38.55,53.79,33.09A16,16,0,0,0,32,48v55.77c0,35.84,9.65,69.65,27.18,95.18,18.16,26.46,42.6,41,68.82,41s50.66-14.57,68.82-41C214.35,173.44,224,139.63,224,103.79V48A16,16,0,0,0,217,34.8Zm-9,69c0,32.64-8.66,63.23-24.37,86.13C168.54,211.9,148.79,224,128,224s-40.54-12.1-55.63-34.08C56.66,167,48,136.43,48,103.79V48c15.11,5.87,45.58,15.71,80,15.71S192.9,53.87,208,48v55.81Zm-18,18.87A8,8,0,1,1,178,133.33c-2.68-3-8.85-5.33-14-5.33s-11.36,2.34-14,5.33A8,8,0,1,1,138,122.66c5.71-6.38,16.14-10.66,26-10.66S184.25,116.28,190,122.66ZM92,128c-5.19,0-11.36,2.34-14,5.33A8,8,0,1,1,66,122.66C71.75,116.28,82.18,112,92,112s20.25,4.28,26,10.66A8,8,0,1,1,106,133.33C103.36,130.34,97.19,128,92,128Zm76.45,45.19a52.9,52.9,0,0,1-80.9,0A8,8,0,1,1,99.72,162.8a36.89,36.89,0,0,0,56.56,0,8,8,0,0,1,12.17,10.39Z\"/>", "🗣": "<path d=\"M144,165.68a68,68,0,1,0-71.9,0c-20.65,6.76-39.23,19.39-54.17,37.17a8,8,0,0,0,12.25,10.3C50.25,189.19,77.91,176,108,176s57.75,13.19,77.88,37.15a8,8,0,1,0,12.25-10.3C183.18,185.07,164.6,172.44,144,165.68ZM56,108a52,52,0,1,1,52,52A52.06,52.06,0,0,1,56,108ZM207.36,65.6a108.36,108.36,0,0,1,0,84.8,8,8,0,0,1-7.36,4.86,8,8,0,0,1-7.36-11.15,92.26,92.26,0,0,0,0-72.22,8,8,0,0,1,14.72-6.29ZM248,108a139,139,0,0,1-11.29,55.15,8,8,0,0,1-14.7-6.3,124.43,124.43,0,0,0,0-97.7,8,8,0,1,1,14.7-6.3A139,139,0,0,1,248,108Z\"/>", "📖": "<path d=\"M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z\"/>", "📕": "<path d=\"M208,24H72A32,32,0,0,0,40,56V224a8,8,0,0,0,8,8H192a8,8,0,0,0,0-16H56a16,16,0,0,1,16-16H208a8,8,0,0,0,8-8V32A8,8,0,0,0,208,24Zm-8,160H72a31.82,31.82,0,0,0-16,4.29V56A16,16,0,0,1,72,40H200Z\"/>", "🎧": "<path d=\"M201.89,54.66A103.43,103.43,0,0,0,128.79,24H128A104,104,0,0,0,24,128v56a24,24,0,0,0,24,24H64a24,24,0,0,0,24-24V144a24,24,0,0,0-24-24H40.36A88,88,0,0,1,128,40h.67a87.71,87.71,0,0,1,87,80H192a24,24,0,0,0-24,24v40a24,24,0,0,0,24,24h16a24,24,0,0,0,24-24V128A103.41,103.41,0,0,0,201.89,54.66ZM64,136a8,8,0,0,1,8,8v40a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V136Zm152,48a8,8,0,0,1-8,8H192a8,8,0,0,1-8-8V144a8,8,0,0,1,8-8h24Z\"/>", "📱": "<path d=\"M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z\"/>", "💾": "<path d=\"M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z\"/>", "🔑": "<path d=\"M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM224,98.1c-1.09,34.09-29.75,61.86-63.89,61.9H160a63.7,63.7,0,0,1-23.65-4.51,8,8,0,0,0-8.84,1.68L116.69,168H96a8,8,0,0,0-8,8v16H72a8,8,0,0,0-8,8v16H40V187.31l58.83-58.82a8,8,0,0,0,1.68-8.84A63.72,63.72,0,0,1,96,95.92c0-34.14,27.81-62.8,61.9-63.89A64,64,0,0,1,224,98.1ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z\"/>", "🧩": "<path d=\"M220.27,158.54a8,8,0,0,0-7.7-.46,20,20,0,1,1,0-36.16A8,8,0,0,0,224,114.69V72a16,16,0,0,0-16-16H171.78a35.36,35.36,0,0,0,.22-4,36.11,36.11,0,0,0-11.36-26.24,36,36,0,0,0-60.55,23.62,36.56,36.56,0,0,0,.14,6.62H64A16,16,0,0,0,48,72v32.22a35.36,35.36,0,0,0-4-.22,36.12,36.12,0,0,0-26.24,11.36,35.7,35.7,0,0,0-9.69,27,36.08,36.08,0,0,0,33.31,33.6,35.68,35.68,0,0,0,6.62-.14V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V165.31A8,8,0,0,0,220.27,158.54ZM208,208H64V165.31a8,8,0,0,0-11.43-7.23,20,20,0,1,1,0-36.16A8,8,0,0,0,64,114.69V72h46.69a8,8,0,0,0,7.23-11.43,20,20,0,1,1,36.16,0A8,8,0,0,0,161.31,72H208v32.23a35.68,35.68,0,0,0-6.62-.14A36,36,0,0,0,204,176a35.36,35.36,0,0,0,4-.22Z\"/>", "👀": "<path d=\"M176,32c-20.61,0-38.28,18.16-48,45.85C118.28,50.16,100.61,32,80,32c-31.4,0-56,42.17-56,96s24.6,96,56,96c20.61,0,38.28-18.16,48-45.85,9.72,27.69,27.39,45.85,48,45.85,31.4,0,56-42.17,56-96S207.4,32,176,32ZM106.92,186.39C99.43,200.12,89.62,208,80,208s-19.43-7.88-26.92-21.61a104.81,104.81,0,0,1-10.24-29.23,32,32,0,1,0,0-58.32A104.81,104.81,0,0,1,53.08,69.61C60.57,55.88,70.38,48,80,48s19.43,7.88,26.92,21.61C115.35,85.07,120,105.81,120,128S115.35,170.93,106.92,186.39ZM40,128a16,16,0,1,1,16,16A16,16,0,0,1,40,128Zm162.92,58.39C195.43,200.12,185.62,208,176,208s-19.43-7.88-26.92-21.61a104.81,104.81,0,0,1-10.24-29.23,32,32,0,1,0,0-58.32,104.81,104.81,0,0,1,10.24-29.23C156.57,55.88,166.38,48,176,48s19.43,7.88,26.92,21.61C211.35,85.07,216,105.81,216,128S211.35,170.93,202.92,186.39ZM136,128a16,16,0,1,1,16,16A16,16,0,0,1,136,128Z\"/>", "👏": "<path d=\"M160.22,24V8a8,8,0,0,1,16,0V24a8,8,0,0,1-16,0ZM196.1,41a7.91,7.91,0,0,0,4.17,1.17,8,8,0,0,0,6.84-3.83l8-13.11a8,8,0,0,0-13.68-8.33l-8,13.1A8,8,0,0,0,196.1,41Zm47.51,12.59a8,8,0,0,0-10.08-5.16l-15.06,4.85a8,8,0,0,0,2.46,15.62,8.15,8.15,0,0,0,2.46-.39l15.05-4.85A8,8,0,0,0,243.61,53.55ZM217,97.58a80.22,80.22,0,0,1-10.22,94c-.34,1.73-.72,3.46-1.19,5.18A80.17,80.17,0,0,1,58.77,216L23.5,155a26,26,0,0,1,19.24-38.79l-3-5.2a26,26,0,0,1,19.2-38.78L58.24,71A26,26,0,0,1,95.47,36.53,26.06,26.06,0,0,1,140.3,37l12.26,21.2A26.07,26.07,0,0,1,195.81,61ZM109.07,55l0,0h0l25,43.17a26,26,0,0,1,17.33-10L126.42,45a10,10,0,1,0-17.35,10ZM72.12,63l6.46,11.17a26.05,26.05,0,0,1,17.32-10L89.45,53A10,10,0,1,0,72.12,63Zm111.54,81-20.22-35a10,10,0,0,0-17.74,9.25L158.3,140a8,8,0,0,1-13.87,8l-36.5-63A10,10,0,1,0,90.58,95l26.05,45a8,8,0,0,1-13.87,8L71,93h0l0,0a10,10,0,0,0-17.33,10l35.22,61A8,8,0,0,1,75,172L54.72,137a10,10,0,0,0-17.34,10l35.27,61a64.12,64.12,0,0,0,117.42-15.44A63.52,63.52,0,0,0,183.66,144Zm19.41-38.42L181.93,69A10,10,0,0,0,164.55,79l33,57.05A80.2,80.2,0,0,1,207,161.51,64.23,64.23,0,0,0,203.07,105.58Z\"/>", "🔥": "<path d=\"M143.38,17.85a8,8,0,0,0-12.63,3.41l-22,60.41L84.59,58.26a8,8,0,0,0-11.93.89C51,87.53,40,116.08,40,144a88,88,0,0,0,176,0C216,84.55,165.21,36,143.38,17.85Zm40.51,135.49a57.6,57.6,0,0,1-46.56,46.55A7.65,7.65,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z\"/>", "💡": "<path d=\"M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z\"/>", "💪": "<path d=\"M248,120h-8V88a16,16,0,0,0-16-16H208V64a16,16,0,0,0-16-16H168a16,16,0,0,0-16,16v56H104V64A16,16,0,0,0,88,48H64A16,16,0,0,0,48,64v8H32A16,16,0,0,0,16,88v32H8a8,8,0,0,0,0,16h8v32a16,16,0,0,0,16,16H48v8a16,16,0,0,0,16,16H88a16,16,0,0,0,16-16V136h48v56a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16v-8h16a16,16,0,0,0,16-16V136h8a8,8,0,0,0,0-16ZM32,168V88H48v80Zm56,24H64V64H88V192Zm104,0H168V64h24V175.82c0,.06,0,.12,0,.18s0,.12,0,.18V192Zm32-24H208V88h16Z\"/>", "🎉": "<path d=\"M111.49,52.63a15.8,15.8,0,0,0-26,5.77L33,202.78A15.83,15.83,0,0,0,47.76,224a16,16,0,0,0,5.46-1l144.37-52.5a15.8,15.8,0,0,0,5.78-26Zm-8.33,135.21-35-35,13.16-36.21,58.05,58.05Zm-55,20,14-38.41,24.45,24.45ZM156,168.64,87.36,100l13-35.87,91.43,91.43ZM160,72a37.8,37.8,0,0,1,3.84-15.58C169.14,45.83,179.14,40,192,40c6.7,0,11-2.29,13.65-7.21A22,22,0,0,0,208,23.94,8,8,0,0,1,224,24c0,12.86-8.52,32-32,32-6.7,0-11,2.29-13.65,7.21A22,22,0,0,0,176,72.06,8,8,0,0,1,160,72ZM136,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm101.66,82.34a8,8,0,1,1-11.32,11.31l-16-16a8,8,0,0,1,11.32-11.32Zm4.87-42.75-24,8a8,8,0,0,1-5.06-15.18l24-8a8,8,0,0,1,5.06,15.18Z\"/>", "🏆": "<path d=\"M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z\"/>", "🌟": "<path d=\"M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z\"/>", "⭐": "<path d=\"M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z\"/>", "✔": "<path d=\"M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z\"/>", "🍳": "<path d=\"M88,48V16a8,8,0,0,1,16,0V48a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,128,56Zm32,0a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,160,56Zm92.8,46.4L224,124v60a32,32,0,0,1-32,32H64a32,32,0,0,1-32-32V124L3.2,102.4a8,8,0,0,1,9.6-12.8L32,104V80a8,8,0,0,1,8-8H216a8,8,0,0,1,8,8v24l19.2-14.4a8,8,0,0,1,9.6,12.8ZM208,88H48v96a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16Z\"/>"}, C={"⭐": "#F2A93B", "🌟": "#F2A93B", "🏆": "#F2A93B", "☀": "#FF9500", "🌙": "#5856D6", "🔥": "#FF6A00", "🎉": "#FF375F"};
+  var keys=Object.keys(P).sort(function(a,b){return b.length-a.length;});
+  var RE=new RegExp("("+keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}).join("|")+")\uFE0F?","g");
+  var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,TITLE:1,SELECT:1};
+  function icon(ch){ var s=document.createElement("span"); s.className="uic"; if(C[ch]) s.style.color=C[ch];
+    s.innerHTML='<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">'+P[ch]+'</svg>'; return s; }
+  function fixText(t){
+    var p=t.parentNode; if(!p||SKIP[p.nodeName]||p.closest&&p.closest("svg")) return;
+    var v=t.nodeValue; RE.lastIndex=0; if(!RE.test(v)) return; RE.lastIndex=0;
+    var f=document.createDocumentFragment(), last=0, m;
+    while((m=RE.exec(v))){ if(m.index>last) f.appendChild(document.createTextNode(v.slice(last,m.index))); f.appendChild(icon(m[1])); last=m.index+m[0].length; }
+    if(last<v.length) f.appendChild(document.createTextNode(v.slice(last)));
+    p.replaceChild(f,t);
+  }
+  function fix(n){
+    if(n.nodeType===3) return fixText(n);
+    if(n.nodeType!==1||SKIP[n.nodeName]||n.nodeName==="svg") return;
+    var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null), a=[], x; while((x=w.nextNode())) a.push(x); a.forEach(fixText);
+  }
+  new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==="characterData") fixText(m.target); else m.addedNodes.forEach(fix); }); })
+    .observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+  if(document.body) fix(document.body); else document.addEventListener("DOMContentLoaded",function(){ fix(document.body); });
+})();</script>
 </head>
-<body class="tab-today">
+<body class="tab-today soft">
 <div id="bg" aria-hidden="true"><div class="bgi" id="bg1"></div><div class="bgi" id="bg2"></div><div class="veil"></div></div>
 <header>
   <div class="who">秦心远</div>
   <nav class="tabs" aria-label="栏目"><i class="tabpill" id="tabpill"></i>
     <button class="tab on" data-t="today">今日</button>
-    <button class="tab" data-t="lb">听力营</button>
-    <button class="tab" data-t="dx">抄写默写</button>
+    <button class="tab" data-t="lib">学习库</button>
+    <button class="tab" data-t="prog">进度</button>
   </nav>
-  <div class="subw"><i class="subpill" id="subpill"></i><div class="sub" id="sub"></div></div>
+  <div class="subw hide"><i class="subpill" id="subpill"></i><div class="sub" id="sub"></div></div>
+  <button class="gear" id="gear" aria-label="说明与备份"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></svg></button>
 </header>
+<div id="fbar"><button id="fx" aria-label="结束，回到今日"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button><div id="ftitle"></div></div>
 <div id="edge"></div>
 <div id="stage">
   <div class="pane on" id="today"><div id="loading">正在准备今天的内容…</div></div>
+  <div class="pane" id="lib"></div>
   <div class="pane" id="help"></div>
   <div class="pane" id="dx"></div>
 </div>
@@ -343,7 +449,7 @@ function dxStart(k){
 function dxNext(){ const r=dxRec(DXS.k); const o=DXS.order; let n=o.indexOf(DXS.step)+1;
   while(n<o.length && ((o[n]==="copy"&&r.copy) || ((o[n]==="dict"||o[n]==="check")&&r.dict))) n++;
   DXS.step = n<o.length ? o[n] : "done"; DXS.i=0;
-  if (DXS.step==="done"){ r.done=true; r.date=ymd(); dxSave(); }
+  if (DXS.step==="done"){ r.done=true; r.date=ymd(); dxSave(); if (typeof onDxDone==="function") return onDxDone(); }
   dxRender(); }
 
 // ---- 视图 ----
@@ -451,7 +557,7 @@ function dxBind(){
   const on=(id,f)=>{ const e=$("#"+id); if(e) e.onclick=f; };
   on("dx-early", ()=>{ DS.start=ymd(); dxSave(); dxRender(); if(typeof renderToday==="function") renderToday(); });
   on("dx-go", ()=>dxStart()); on("dx-again", ()=>{ DXV_DAY=DS.cur; dxView("day"); });
-  on("dx-back", ()=>{ dxStop(); dxView("home"); });
+  on("dx-back", ()=>{ dxStop(); if (typeof FOCUS!=="undefined" && FOCUS) return endFocus(); dxView("home"); });
   on("dx-home", ()=>{ DXS=null; setTab("today"); });
   on("dx-toall", ()=>dxView("all"));
   document.querySelectorAll("#dx [data-a]").forEach(b=>b.onclick=()=>{ const [d,i]=b.dataset.a.split(":").map(Number); const x=dxDay(d).it[i]; dxStop(); dxPlay(b.dataset.v==="1"?x.va:x.a); });
@@ -481,9 +587,6 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FR = {}, API = {};
 let TAB = "today", seenDone = {};
-const SUBNAMES = {
-  lb: {home:"今天这集", cal:"日历", role:"角色扮演", lib:"故事库", words:"词汇本", gram:"句型本", kd:"考点本", guide:"说明"}
-};
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on"), 2600); }
 // 这个孩子是谁：按地址里的 xinyuan / youran 认；预览页没有孩子，就不显示形象
 const KID=(location.pathname.match(/\/(xinyuan|youran)\//)||[])[1]||"";
@@ -521,35 +624,90 @@ function mount(k){
   });
 }
 
-function setTab(t, keep){
-  if (t===TAB && !keep) { if (t==="dx") { dxView("home"); syncSub(); } else if (t!=="today" && t!=="help") { API[t].view("home"); syncSub(); } return; }
-  if (TAB==="dx" && t!=="dx") dxStop();
-  // 离开正在进行的练习：停在首页，进度已经保存
-  for (const k of ["lb"]) if (k!==t && API[k] && API[k].busy()) { API[k].leave(); API[k].view("home"); toast("已暂停，打卡进度已保存"); }
-  const was=TAB; TAB=t;
-  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on", b.dataset.t===(t==="help"?"today":t)));
+// ---------- 导航：今日 / 学习库 / 进度，做任务时全屏专注 ----------
+// LIBV：学习库里打开的那一项（null = 卡片墙）；PROGV：进度里看哪门课；FOCUS：正在做的任务
+let LIBV = null, PROGV = "lb", FOCUS = null, HELPV = false;
+const LIBITEMS = [
+  {id:"lib",   pane:"lb", v:"lib",   name:"故事",     ic:"m", sub:()=>`45 集故事和 45 个新故事，已学到第 ${API.lb.info().ep} 集`},
+  {id:"role",  pane:"lb", v:"role",  name:"角色扮演", ic:"r", sub:()=>"选一集故事，两个人一起演"},
+  {id:"words", pane:"lb", v:"words", name:"词汇本",   ic:"e", sub:()=>"每一集的单词和拓展词，点一下听发音"},
+  {id:"gram",  pane:"lb", v:"gram",  name:"句型本",   ic:"x", sub:()=>"学过的句型，可以单独再练"},
+  {id:"kd",    pane:"lb", v:"kd",    name:"考点本",   ic:"k", sub:()=>"语法考点的讲解和错题"},
+  {id:"bank",  pane:"dx", v:"bank",  name:"错词本",   ic:"w", sub:()=>"抄写默写里写错的词"}
+];
+const LIBICON = {
+  lib:'<svg viewBox="0 0 256 256" fill="currentColor"><path d="M231.65,194.55,198.46,36.75a16,16,0,0,0-19-12.39L132.65,34.42a16.08,16.08,0,0,0-12.3,19l33.19,157.8A16,16,0,0,0,169.16,224a16.25,16.25,0,0,0,3.38-.36l46.81-10.06A16.09,16.09,0,0,0,231.65,194.55ZM136,50.15c0-.06,0-.09,0-.09l46.8-10,3.33,15.87L139.33,66Zm6.62,31.47,46.82-10.05,3.34,15.9L146,97.53Zm6.64,31.57,46.82-10.06,13.3,63.24-46.82,10.06ZM216,197.94l-46.8,10-3.33-15.87L212.67,182,216,197.85C216,197.91,216,197.94,216,197.94ZM104,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V48A16,16,0,0,0,104,32ZM56,48h48V64H56Zm0,32h48v96H56Zm48,128H56V192h48v16Z"/></svg>',
+  role:'<svg viewBox="0 0 256 256" fill="currentColor"><path d="M174.92,156c-10.29,17.79-27.39,28-46.92,28s-36.63-10.2-46.93-28a8,8,0,1,1,13.86-8c7.46,12.91,19.2,20,33.07,20s25.61-7.1,33.08-20a8,8,0,1,1,13.84,8ZM232,56v58.47c0,84.89-86.72,127.84-104,130.75C110.72,242.31,24,199.36,24,114.47V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56Zm-16,0L40,56v58.47c0,72,72.51,109.88,88,114.79,15.49-4.91,88-42.79,88-114.79Zm-32,52a12,12,0,1,0-12,12A12,12,0,0,0,184,108Zm-88,0a12,12,0,1,0-12,12A12,12,0,0,0,96,108Z"/></svg>',
+  words:'<svg viewBox="0 0 256 256" fill="currentColor"><path d="M184,72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V88A16,16,0,0,0,184,72Zm0,128H40V88H184V200ZM232,56V176a8,8,0,0,1-16,0V56H64a8,8,0,0,1,0-16H216A16,16,0,0,1,232,56Z"/></svg>',
+  gram:'<svg viewBox="0 0 256 256" fill="currentColor"><path d="M168,112a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,112Zm-8,24H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm72-8A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z"/></svg>',
+  kd:'<svg viewBox="0 0 256 256" fill="currentColor"><path d="M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z"/></svg>',
+  bank:'<svg viewBox="0 0 256 256" fill="currentColor"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Zm0,177.57-51.77-32.35a8,8,0,0,0-8.48,0L72,209.57V48H184Z"/></svg>'
+};
+function frameOn(id){ document.querySelectorAll(".pane").forEach(p=>p.classList.remove("on","enter")); const p=id==="lb"?FR.lb:$("#"+id); p.classList.add("on");
+  if (!RM.matches){ p.classList.add("enter"); p.addEventListener("animationend", ()=>p.classList.remove("enter"), {once:true}); } }
+function quiet(){ try{ dxStop(); }catch(e){} if (API.lb) API.lb.leave(); }   // 离开时停声音；做到哪一步已经保存
+function setTab(t){
+  if (FOCUS) endFocus(false);
+  quiet(); TAB=t;
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
+  $("#gear").classList.toggle("on", t==="help");
   placePill($("#tabpill"), $(".tab.on"), true);
-  document.body.classList.toggle("tab-today", t==="today"); document.body.classList.toggle("soft", t!=="today");
-  document.querySelectorAll(".pane").forEach(p=>p.classList.remove("on","enter"));
-  setTimeout(()=>{ const p=document.querySelector(".pane.on"); if (p && was!==t){ p.classList.add("enter"); p.addEventListener("animationend", ()=>p.classList.remove("enter"), {once:true}); } }, 0);
-  if (t==="today"){ $("#today").classList.add("on"); renderToday(); }
-  else if (t==="help"){ $("#help").classList.add("on"); renderHelp(); }
-  else if (t==="dx"){ $("#dx").classList.add("on"); if (!(DXV==="run" && dxBusy())) dxView("home"); }
-  else FR[t].classList.add("on");
+  document.body.classList.toggle("tab-today", t==="today"); document.body.classList.add("soft");
+  if (t==="today"){ frameOn("today"); renderToday(); }
+  else if (t==="lib"){ LIBV=null; frameOn("lib"); renderLib(); }
+  else if (t==="prog") showProg(PROGV);
+  else if (t==="help"){ HELPV=false; frameOn("help"); renderHelp(); }
   syncSub();
 }
+// 学习库：卡片墙 → 点开某一项（用听力营或抄写默写原来的页面）
+function renderLib(){
+  $("#lib").innerHTML = `<div class="libw"><h1>学习库</h1><p class="lead">随时可以翻、可以练，不算今天的任务。</p><div class="tiles">${LIBITEMS.map(x=>`<button class="tile glass" data-id="${x.id}"><span class="ic ${x.ic}">${LIBICON[x.id]}</span><b>${x.name}</b><small>${x.sub()}</small></button>`).join("")}</div></div>`;
+  $("#lib").querySelectorAll(".tile").forEach(b=>b.onclick=()=>openLib(b.dataset.id));
+}
+function openLib(id){
+  const x=LIBITEMS.find(i=>i.id===id); LIBV=x; quiet();
+  if (x.pane==="lb"){ frameOn("lb"); API.lb.view(x.v); } else { frameOn("dx"); dxView(x.v); }
+  syncSub();
+}
+function showProg(v){ PROGV=v; quiet(); if (v==="lb"){ frameOn("lb"); API.lb.view("cal"); } else { frameOn("dx"); dxView("all"); } syncSub(); }
 function syncSub(){ syncSubInner(); const on=$("#sub button.on"); const key=TAB+"|"+$("#sub").textContent; placePill($("#subpill"), on, syncSub.key===key); syncSub.key=key; }
 function syncSubInner(){
-  const s=$("#sub");
-  if (TAB==="today" || TAB==="help"){ s.innerHTML=`<button data-v="help" class="${TAB==="help"?"on":""}">说明与备份</button>`; s.firstChild.onclick=()=>setTab(TAB==="help"?"today":"help"); return; }
-  if (TAB==="dx"){ const cur=dxCurrent(), names={home:"今天", bank:"错词本", all:"90 天", guide:"说明"};
-    s.innerHTML=Object.entries(names).map(([v,n])=>`<button data-v="${v}" class="${cur===v?"on":""}">${n}</button>`).join("");
-    s.querySelectorAll("button").forEach(b=>b.onclick=()=>{ dxView(b.dataset.v); syncSub(); }); return; }
-  const cur=API[TAB].current(), names=SUBNAMES[TAB];
-  s.innerHTML=Object.entries(names).map(([v,n])=>`<button data-v="${v}" class="${cur===v?"on":""}">${n}</button>`).join("");
-  s.querySelectorAll("button").forEach(b=>b.onclick=()=>{ API[TAB].view(b.dataset.v); syncSub(); });
+  const s=$("#sub"), w=$(".subw");
+  if (TAB==="lib" && LIBV){ w.classList.remove("hide"); s.innerHTML=`<button class="back">‹ 学习库</button><span class="here">${LIBV.name}</span>`; s.querySelector(".back").onclick=()=>{ quiet(); LIBV=null; frameOn("lib"); renderLib(); syncSub(); }; return; }
+  if (TAB==="help" && HELPV){ w.classList.remove("hide"); s.innerHTML=`<button class="back">‹ 说明与备份</button><span class="here">跟读识别</span>`; s.querySelector(".back").onclick=()=>{ HELPV=false; quiet(); frameOn("help"); syncSub(); }; return; }
+  if (TAB==="prog"){ w.classList.remove("hide"); s.innerHTML=[["lb","听力营"],["dx","抄写默写"]].map(([v,n])=>`<button data-v="${v}" class="${PROGV===v?"on":""}">${n}</button>`).join(""); s.querySelectorAll("button").forEach(b=>b.onclick=()=>showProg(b.dataset.v)); return; }
+  w.classList.add("hide"); s.innerHTML="";
 }
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+// 专注模式：任务全屏，只留左上角 ✕；做完自动回今日
+const TASKNAME = {m:"早餐磨耳朵", x:"抄写默写", e:"睡前训练"};
+function startTask(kind, day, opt){
+  quiet(); FOCUS={kind}; document.body.classList.add("focus"); document.body.classList.remove("tab-today"); document.body.classList.add("soft");
+  if (kind==="x"){ frameOn("dx"); if (opt==="view"){ DXV_DAY=day; dxView("day"); } else dxStart(day); $("#ftitle").textContent = `抄写默写 · Day ${day||DS.cur}`; }
+  else { frameOn("lb"); API.lb.start(kind, day); const sl=API.lb.slot(kind); $("#ftitle").textContent = `${TASKNAME[kind]} · Day ${day||sl.day} · 第 ${sl.ep} 集`; }
+}
+function endFocus(go){ if (!FOCUS) return; FOCUS=null; document.body.classList.remove("focus"); quiet(); if (go!==false){ TAB=""; setTab("today"); } }
+$("#fx").onclick=()=>{ const k=FOCUS&&FOCUS.kind; endFocus(); if (k==="m"||k==="e") toast("已暂停，做到哪一步都记着"); };
+window.LBDone = kind=>{ endFocus(); };          // 听力营打卡成功后回到今日
+window.onDxDone = ()=>{ celebrate("抄写默写完成了", `Day ${DS.cur} 的默写和抄写都做完了。`, ()=>endFocus()); };
+window.LBPickDay = (d, from)=>{               // 进度里点某一天：补练或重做
+  const r=(API.lb.get().rec||{})[d]||{}, upto=Math.max(API.lb.pick("m"), API.lb.pick("e"));
+  if (d>upto) return sheet(`第 ${d} 天`, `还没到这一天。先把第 ${upto} 天做完，会自动往后排。`, [], from);
+  sheet(`第 ${d} 天`, `早餐磨耳朵${r.md?"已完成":"还没做"}，睡前训练${r.ed?"已完成":"还没做"}。要练哪一个？`,
+    [["早餐磨耳朵", ()=>startTask("m", d)], ["睡前训练", ()=>startTask("e", d)]], from);
+};
+function sheet(title, text, btns, from){
+  document.body.insertAdjacentHTML("beforeend", `<div class="ask" id="ask"><div class="askb" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><p>${esc(text)}</p><div class="askr"><button class="btn ghost" id="ask-no">取消</button>${btns.map((b,i)=>`<button class="btn" data-i="${i}">${esc(b[0])}</button>`).join("")}</div></div></div>`);
+  if (from && from.getBoundingClientRect){ const r=from.getBoundingClientRect(), fr=FR.lb.getBoundingClientRect(), b=$("#ask .askb").getBoundingClientRect(); $("#ask .askb").style.transformOrigin=`${fr.left+r.left+r.width/2-b.left}px ${fr.top+r.top+r.height/2-b.top}px`; }
+  const close=fn=>{ const a=$("#ask"); if(!a) return; a.classList.add("out"); setTimeout(()=>{ a.remove(); fn&&fn(); }, RM.matches?0:170); };
+  $("#ask-no").onclick=()=>close(); $("#ask").onclick=ev=>{ if(ev.target.id==="ask") close(); };
+  $("#ask").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>close(btns[+b.dataset.i][1]));
+}
+function celebrate(title, text, fn){
+  document.body.insertAdjacentHTML("beforeend", `<div class="ask" id="ask"><div class="askb cel" role="dialog" aria-modal="true">${KIDIMG?`<img class="kidav" src="${KIDIMG[0]}" alt="">`:""}<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="askr" style="justify-content:center"><button class="btn" id="ask-ok">好的</button></div></div></div>`);
+  $("#ask-ok").onclick=()=>{ const a=$("#ask"); a.classList.add("out"); setTimeout(()=>{ a.remove(); fn&&fn(); }, RM.matches?0:170); };
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ if (b.dataset.t===TAB && TAB==="lib" && LIBV){ quiet(); LIBV=null; frameOn("lib"); renderLib(); syncSub(); return; } if (b.dataset.t!==TAB) setTab(b.dataset.t); });
+$("#gear").onclick=()=>setTab(TAB==="help"?"today":"help");
 
 function cells(rec, cur, cls){
   let h=""; for(let d=1; d<=90; d++){ const v=rec[d]||0; let c=cls(v); if(d===cur) c+=" now"; if(d%30===0&&d<90) c+=" m30"; h+=`<i class="${c}"></i>`; } return h;
@@ -572,69 +730,63 @@ const ICON={
   chev:'<svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5l5 5.5-5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   ok:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
+function ringSVG(n, total){ const c=2*Math.PI*36, p=total?n/total:0;
+  return `<svg class="ring" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="36" fill="none" stroke="var(--ringbg)" stroke-width="10"/>${n?`<circle class="rv" cx="43" cy="43" r="36" fill="none" stroke="${n>=total?"var(--greenF)":"var(--orangeF)"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 43 43)"/>`:""}<text x="43" y="50" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">${n}/${total}</text></svg>`; }
 function renderTodayInner(){
   if (!API.lb) return;
   paintBg();
-  const l=API.lb.info(), x=dxInfo();
-  const left=[!l.md, !l.ed].concat(x.active?[!x.done]:[]).filter(Boolean).length;
+  const l=API.lb.info(), x=dxInfo(), ST_=API.lb.get();
   const date=new Date().toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});
-  const stamp=(key, on)=>{ if(!on) return ""; const fresh=seenDone[key]===false; seenDone[key]=true; return `<div class="stamp ${fresh?"new":""}">完成<small>Day ${key.slice(key.startsWith("l")?2:1)}</small></div>`; };
+  const stamp=(key, on)=>{ if(!on) return false; const fresh=seenDone[key]===false; seenDone[key]=true; return fresh; };
   for (const [k,v] of [["lm"+l.M.day,l.md],["le"+l.E.day,l.ed],["x"+x.day,x.done]]) if(!(k in seenDone)) seenDone[k]=v?true:false;
-  // 现在该做哪一项：按时段（早餐 / 放学后 / 睡前）找第一个没做完的；都做完了，就放当前时段那一项
+  // 今天的三件事，按时间排；“现在做”的是当前时段第一件没做完的
   const h=new Date().getHours()+new Date().getMinutes()/60, slotNow = h<11 ? 0 : h<18.5 ? 1 : 2;
-  const order=[["t-m",0,l.md]].concat(x.active?[["t-x",1,x.done]]:[]).concat([["t-e",2,l.ed]]);
-  const nowId=(order.find(o=>o[1]>=slotNow && !o[2]) || order.find(o=>!o[2]) || [null])[0];
-  const bigId=nowId || ((order.filter(o=>o[1]<=slotNow).pop()||order[0])[0]);
-  const NOWNAME={"t-m":"早餐磨耳朵","t-x":"抄写默写","t-e":"睡前跟读和表演"};
+  const order=[["t-m",0,l.md]].concat([["t-x",1,x.active?x.done:true]]).concat([["t-e",2,l.ed]]);
+  const real=order.filter(o=>o[0]!=="t-x"||x.active);
+  const nowId=(real.find(o=>o[1]>=slotNow && !o[2]) || real.find(o=>!o[2]) || [null])[0];
+  const doneN=real.filter(o=>o[2]).length, total=real.length;
   const mins=s=>Math.floor(s/60);
-  const S={
-    "t-m":{k:"m", done:l.md, when:`早餐时，听力营第 ${l.M.day} 天`, what:"磨耳朵 40 分钟", name:"早餐磨耳朵",
-      body:`<div class="ttl">${esc(l.M.title)}</div><div class="cn">${esc(l.M.cn)}</div><div class="steps">点一下就自动播放：单词、动画故事、句型，不用操作</div>`,
-      st:l.md?"今天已完成":l.m?`已听 ${mins(l.m)} / 40 分钟`:"还没开始", pct:l.md?100:Math.min(100,l.m/24), go:l.md?"再听一遍":l.m?"接着听":"开始听",
-      extra:l.md?(l.M.man?`<span class="ahead" id="m-undo">撤销手动完成</span>`:""):`<span class="ahead" id="m-man">一起听过了？手动完成</span>`, stamp:stamp("lm"+l.M.day,l.md)},
-    "t-e":{k:"e", done:l.ed, when:`睡前，听力营第 ${l.E.day} 天${!l.ed&&l.E.day<l.M.day?"（补练）":""}`, what:"跟读和表演", name:"睡前跟读和表演",
-      body:`<div class="steps" style="margin-top:2px">15–20 分钟：${l.eveSteps.map(esc).join("、")}</div>`,
-      st:l.ed?"今天已完成":l.e?`已练 ${mins(l.e)} 分钟`:"还没开始", pct:l.ed?100:Math.min(100,l.e/12), go:l.ed?"再练一次":l.e?"接着练":"开始练", extra:"", stamp:stamp("le"+l.E.day,l.ed)}
+  const esv=(ST_.rec[l.E.day]||{}).esv, eDone=new Set(esv&&esv.done||[]);
+  const msv=(ST_.rec[l.M.day]||{}).msv;
+  const T={
+    "t-m":{k:"m", name:"早餐磨耳朵", done:l.md, fresh:stamp("lm"+l.M.day,l.md),
+      sub:`早餐时 · 40 分钟 · 第 ${l.M.ep} 集 <span class="en">${esc(l.M.title)}</span>`,
+      prog: l.md ? "" : l.m ? `已听 ${mins(l.m)} 分钟，还差 ${Math.max(1,40-mins(l.m))} 分钟` : "点开始就自动播放，不用操作",
+      go: l.md?"再听一遍":l.m?"继续":"开始",
+      extra: l.md ? (l.M.man?`<span class="ahead" id="m-undo">撤销手动完成</span>`:"") : `<span class="ahead" id="m-man">两个人一起听过了？手动完成</span>`},
+    "t-x":{k:"x", name:"抄写默写", done:x.done, fresh:stamp("x"+x.day,x.done),
+      sub: x.active ? `放学后 · 20 分钟 · 词汇扩展第 ${x.day} 天` : `学校抄写结束后开始（${DX_START.slice(5).replace("-","月")}日）`,
+      chips: x.active ? `<i class="${x.part>=1||x.done?"ok":""}">默写昨天的</i><i class="${x.done?"ok":""}">抄写今天的</i>` : "",
+      prog: !x.active ? "" : x.done ? "" : x.part ? `做了 ${x.part} / 2 部分` : "先默写昨天的，再抄写今天的",
+      go: !x.active ? "" : x.done?"看看今天的":x.part?"继续":"开始", off: !x.active},
+    "t-e":{k:"e", name:"睡前训练", done:l.ed, fresh:stamp("le"+l.E.day,l.ed),
+      sub:`睡前 · 15–20 分钟 · ${l.eveSteps.length} 步${!l.ed&&l.E.day<l.M.day?" · 补第 "+l.E.day+" 天":""}`,
+      chips: l.eveSteps.map((n,i)=>`<i class="${l.ed||eDone.has(i)?"ok":""}">${esc(n)}</i>`).join(""),
+      prog: l.ed ? "" : eDone.size ? `做完 ${eDone.size} / ${l.eveSteps.length} 步，接着做第 ${[...Array(l.eveSteps.length).keys()].find(i=>!eDone.has(i))+1} 步` : "",
+      go: l.ed?"再练一次":eDone.size||l.e?"继续":"开始"}
   };
-  if (x.active) S["t-x"]={k:"x", done:x.done, when:`写作业时，词汇扩展第 ${x.day} 天`, what:"抄写默写 20 分钟", name:"抄写默写",
-      body:`<div class="pw">${x.d.it.filter(i=>i.t==="w").slice(0,6).map(i=>`<span>${esc(i.en)}</span>`).join("")}</div><div class="cn" style="margin-top:10px">先默昨天的，再抄今天的；打印纸第 ${Math.ceil(x.day/30)} 册</div>`,
-      st:x.done?"今天已完成":x.part?`做了 ${x.part} / 2 部分`:"还没开始", pct:x.done?100:x.part*50, go:x.done?"看看今天的":x.part?"接着做":"开始", extra:"", stamp:stamp("x"+x.day,x.done)};
-  const big=id=>{ const o=S[id]; return `<button class="slot big s-${o.k} ${o.done?"done":""} ${id===nowId?"now":""}" id="${id}">
-      <div class="when">${o.when}</div><div class="what">${o.what}</div>
-      <div class="body">${o.body}</div>
-      <div class="ctl"><span class="go">${o.done?"":ICON.play}${o.go}</span><div class="trk"><i><b style="width:${o.pct}%"></b></i><span>${o.done?`<span class="donebadge">${ICON.ok}${o.st}</span>`:o.st}</span></div></div>
-      ${o.extra}${o.stamp}</button>`; };
-  const mini=id=>{ const o=S[id]; return `<button class="slot mini s-${o.k} ${o.done?"done":""}" id="${id}"><span class="ic ${o.k}">${ICON[o.k]}</span>
-      <span class="mt"><b>${o.name}</b><small>${o.done?o.when.replace(/，.*/,"")+"，已完成":o.when+"，"+o.st}</small>${o.extra}</span>
-      <span class="r">${o.done?ICON.ok+"已完成":o.go+ICON.chev}</span></button>`; };
-  const ids=order.map(o=>o[0]);
-  $("#today").innerHTML=`<div class="tdy">
-    <div class="tl">
-      <div class="greet"><h1>秦心远，${date}</h1><div class="left">${left?`今天还有 <b>${left}</b> 项${nowId?`，现在做：<b>${NOWNAME[nowId]}</b>`:""}`:"今天全部完成了，真棒！"}</div></div>
-      ${big(bigId)}
-      <div class="track glass"><h2>90 天进度</h2>
-        <button class="trow lb" id="r-lb"><span>听力营</span><span class="cells">${cells(l.rec,l.day,v=>v===3?"d":v===1?"h1":v===2?"h2":"")}</span><span class="n">${l.done} / 180</span></button>
-        ${x.active?`<button class="trow dxr" id="r-dx"><span>抄写默写</span><span class="cells">${cells(Object.fromEntries(Object.entries(DS.rec).map(([k,v])=>[k,v&&v.done?1:0])),x.day,v=>v?"d":"")}</span><span class="n">${x.total} / 90</span></button>`:""}
-        <div class="legend">每行 30 天，框出来的是今天。听力营格子上半是早晨、下半是晚上。点一行打开那门课的日历。</div>
-      </div>
-    </div>
-    <div class="tr">
-      ${ids.filter(i=>i!==bigId).map(mini).join("")}
-      <button class="chip" id="x-role"><span class="ic r">${ICON.r}</span><span class="mt"><b>角色扮演</b><small>两个人一起演，随时玩，不算打卡</small></span><span class="r" style="color:var(--label2)">${ICON.chev}</span></button>
-      ${x.active?"":`<button class="chip" id="x-dx"><span class="ic x">${ICON.x}</span><span class="mt"><b>抄写默写</b><small>学校抄写结束后开始（${DX_START.slice(5).replace("-","月")}日）</small></span><span class="r" style="color:var(--label2)">${ICON.chev}</span></button>`}
+  const nextName = nowId ? T[nowId].name : "";
+  const row=id=>{ const o=T[id];
+    return `<button class="task ${id===nowId?"now":""} ${o.done?"done":""} ${o.off?"off":""} ${o.fresh?"fresh":""}" id="${id}" ${o.off?"aria-disabled=\"true\"":""}>
+      <span class="ic ${o.k}">${ICON[o.k]}</span>
+      <span class="tt"><b>${o.name}</b><small>${o.sub}</small>${o.chips?`<span class="tch">${o.chips}</span>`:""}${o.prog?`<span class="tp">${o.prog}</span>`:""}${o.extra||""}</span>
+      ${o.off?`<span class="act off">还没开始</span>`:o.done?`<span class="act ok">${ICON.ok}已完成</span>`:`<span class="act ${id===nowId?"go":""}">${ICON.play}${o.go}</span>`}
+    </button>`; };
+  $("#today").innerHTML=`<div class="tdy2">
+    <div class="tcol">
+      <div class="greet"><h1>秦心远，${date}</h1><div class="gl">${ringSVG(doneN,total)}<div class="left">${doneN>=total?"今天的事全部做完了，真棒！":`今天要做 ${total} 件事，做完 ${doneN} 件了。<br>${nowId?`现在做：<b>${nextName}</b>`:""}`}</div></div></div>
+      <div class="tasks glass">${order.map(o=>row(o[0])).join("")}</div>
+      <button class="chip glass" id="x-role"><span class="ic r">${ICON.r}</span><span class="mt"><b>角色扮演</b><small>想玩就玩，不算任务</small></span><span class="r">${ICON.chev}</span></button>
     </div>
     ${KIDIMG?`<div class="kid"><img src="${KIDIMG[1]}" alt=""></div>`:""}
   </div>`;
   $("#t-m").onclick=ev=>{
     if (ev.target.closest("#m-man")) return askMark(l.M.day, ev.target.closest("#m-man"));
     if (ev.target.closest("#m-undo")){ API.lb.mark("m", l.M.day, false); toast("已撤销，今天的磨耳朵还没完成"); return renderToday(); }
-    setTab("lb"); API.lb.start("m", l.M.day); syncSub(); };
-  $("#t-e").onclick=()=>{ setTab("lb"); API.lb.start("e", l.E.day); syncSub(); };
-  $("#x-role").onclick=()=>{ setTab("lb"); API.lb.role(); syncSub(); };
-  if ($("#t-x")) $("#t-x").onclick=()=>{ setTab("dx"); if (x.done){ DXV_DAY=x.day; dxView("day"); } else dxStart(); syncSub(); };
-  if ($("#x-dx")) $("#x-dx").onclick=()=>{ setTab("dx"); syncSub(); };
-  $("#r-lb").onclick=()=>{ setTab("lb"); API.lb.view("cal"); syncSub(); };
-  if ($("#r-dx")) $("#r-dx").onclick=()=>{ setTab("dx"); dxView("all"); syncSub(); };
+    startTask("m", l.M.day); };
+  $("#t-e").onclick=()=>startTask("e", l.E.day);
+  $("#t-x").onclick=()=>{ if (!x.active) return toast(`抄写默写 ${DX_START.slice(5).replace("-","月")}日开始`); if (x.done) startTask("x", x.day, "view"); else startTask("x"); };
+  $("#x-role").onclick=()=>{ TAB=""; setTab("lib"); openLib("role"); API.lb.role(); };   // 直接演今天这集；左上角能回学习库
 }
 
 // 自然拼读模块已经去掉；以前的拼读记录原样留在这台 iPad 上（phonics_v1），备份码里也带着，不会丢
@@ -663,10 +815,11 @@ function renderHelp(){
       <tr><td>睡前</td><td>听力营训练 15–20 分钟：跟读、角色扮演、<b>句型练习</b>（看懂 → 换着说 → 变一变 → 自己说）、<b>语法考点</b>（34 个小学常考语法：讲解 + 对错对照 + 6 道题；之前没学的每晚补一个；每 7 天一次考点小测）和小测。考点做错的题进「考点本」里的错题本，过几天再考，答对才移出。小测里会考本集句型，学过的句型在第 2、5、10 天再考一次；所有句型收在「听力营 → 句型本」里。</td></tr>
       <tr><td>抄写默写</td><td>学校抄写背默结束后开始，90 天，配打印纸。先默写昨天的（iPad 念题、对答案、错的进错词本），再抄写今天的。</td></tr>
     </table>
-    <p>从“今日”点任何一项都直接进入练习。练习途中切到别的栏目，会停在那门课的首页，已经练的时间不会丢。</p>
+    <p>“今日”按时间列出今天要做的事，点一下进入全屏练习；左上角 ✕ 随时退出，做到哪一步都会记住，下次点“继续”接着做。“学习库”里的故事、角色扮演、词汇本、句型本、考点本、错词本随时可以翻，不算任务。“进度”里能看两门课的 90 天日历，点听力营的某一天可以补练。</p>
     <h2>声音和跟读识别</h2>
-    <p>听力营左下角有“🔊 恢复声音”：声音突然变小或没有了，点一下，会关掉麦克风、重置 iPad 的播放模式、重新载入音频，听到“叮”一声就好了。网页没办法直接调出 iPad 的音量条；点完还是小，再按一下 iPad 侧面的音量 + 键。</p>
+    <p>练习页面左下角有“🔊 恢复声音”：声音突然变小或没有了，点一下，会关掉麦克风、重置 iPad 的播放模式、重新载入音频，听到“叮”一声就好了。网页没办法直接调出 iPad 的音量条；点完还是小，再按一下 iPad 侧面的音量 + 键。</p>
     <p>跟读要用 Safari 的语音识别（和 iPad 的“听写”是同一个）。识别偶尔启动不了，网页会自己换个方式重试；实在不行会变成“读完了”按钮，旁边的“🎤 重新打开识别”可以再试。一直不行时检查：设置 → 通用 → 键盘 → “启用听写”打开、听写语言勾上英语；设置 → Safari → 麦克风为“允许”。</p>
+    <p><button class="btn ghost" id="asrgo">测试跟读识别</button></p>
     <h2>备份进度</h2>
     <p>进度存在这台 iPad 的浏览器里。清理浏览器数据或换设备前，先生成备份码，存到微信或备忘录；需要时粘贴回来恢复。以前的备份码（EN1、LB1）也能直接粘贴恢复；以前的自然拼读记录会一并保留在备份码里。</p>
     <div><button class="btn" id="bk">生成备份码</button><span class="msg" id="bkm"></span></div>
@@ -674,8 +827,10 @@ function renderHelp(){
     <div style="margin-top:10px"><button class="btn ghost" id="rs">用上面的备份码恢复</button><span class="msg" id="rsm"></span></div>
     <h2>音频来源</h2>
     <p>听力营和抄写默写的读音都由 AI 合成，单词统一用同一个美式女声，每个词都用语音识别核对过。</p>
+    <p style="font-size:13px;color:#888">单词配图来自 Microsoft Fluent Emoji（MIT 许可），界面图标来自 Phosphor Icons（MIT 许可）。</p>
     <p style="font-size:13px;color:#888">音效来自 Wikimedia Commons：多数为公有领域/CC0；以下按 CC BY / BY-SA 使用并署名——儿童笑声 morgantj (CC BY 3.0)、观众笑声 lonemonk (CC BY 3.0)、狗叫 Amada44 (CC BY-SA 3.0)、闹钟 Mathieu Kappler (CC BY-SA 4.0)、落水声 Gravity Sound (CC BY 4.0)；“叮”“咚”“哔”等提示音为程序合成。</p>
   </div>`;
+  $("#asrgo").onclick=()=>{ HELPV=true; quiet(); frameOn("lb"); API.lb.view("guide"); syncSub(); };
   const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))), dec=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
   $("#bk").onclick=()=>{ const c="EN1:"+enc({ph:phGet(), lb:API.lb.get(), dx:DS}); $("#bkt").value=c;
     try{ navigator.clipboard.writeText(c).then(()=>$("#bkm").textContent="已复制，粘贴到微信或备忘录保存", ()=>$("#bkm").textContent="请手动全选下面的文字复制"); }catch(e){ $("#bkm").textContent="请手动全选下面的文字复制"; } };
