@@ -24,6 +24,26 @@ main{padding:18px 28px 28px}
 .tip{font-size:14px;color:var(--mut);line-height:1.7}
 .btn{border:0;border-radius:18px;padding:15px 28px;font-size:19px;min-height:58px;background:var(--ac);color:#fff;font-weight:700;box-shadow:0 3px 0 #b85f1f}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b85f1f}
+.kcard{display:flex;flex-direction:column;gap:12px}.kh{display:flex;gap:10px;align-items:center;font-size:24px}
+.chip.kdc{background:#EAF2FF;color:#2f5fb3}
+.krule{font-size:20px;line-height:1.7;background:#FBF8F1;border-radius:16px;padding:14px 18px}
+.kpairs{display:flex;flex-direction:column;gap:8px}.kp{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.kok{border:0;background:#EFF9F2;color:#1e7f43;border-radius:12px;padding:8px 14px;font-size:21px;font-weight:700}
+.kbad{color:#c0392b;text-decoration:line-through;font-size:20px}
+.ktip{font-size:19px;color:#7a4b00;background:#FFF5D6;border-radius:14px;padding:10px 16px}
+.kex{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.kexb{border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:4px;font-size:19px}
+.kexb.hot,.kok.hot{border-color:var(--ac);background:var(--soft)}
+.kq{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;padding:6px 0}
+.kstem{font-size:30px;margin-top:6px}.kfb{min-height:44px;font-size:20px}.okc{color:var(--ok)}.badc{color:var(--bad)}
+.kfix,.kpool,.kline{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.kw{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 16px;font-size:26px}
+.kw.bad{border-color:var(--bad);background:#FFF4F0}.kw.hit{border-color:var(--ok);background:#EFF9F2}.kw.used{opacity:.25}
+.kline{min-height:60px;border-bottom:3px dashed var(--line);padding:8px 14px;font-size:28px;min-width:60%}.kline.ok{border-color:var(--ok)}.kline.bad{border-color:var(--bad)}
+.kt{font-size:28px}.kright{font-size:24px;color:#1e7f43;margin-top:6px}
+.kbook{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.kb{border:2px solid var(--line);background:#fff;border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;font-size:18px}
+.kb.ok{border-color:#bfe3cb}.kb.weak{border-color:#f3b8a6;background:#FFF8F5}
+.wc.x{border-style:dashed}
 .sfix{position:fixed;left:14px;bottom:14px;z-index:40;border:0;border-radius:999px;padding:9px 15px;font-size:15px;font-weight:700;background:rgba(255,243,230,.92);color:#b85f1f;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap}
 .sfix.busy{opacity:.5}
 .btn.ghost{background:var(--soft);color:var(--ac);box-shadow:none}
@@ -251,14 +271,14 @@ select{font-size:16px;padding:8px 10px;border-radius:12px;border:1.5px solid #f0
 <body>
 <header><div class="hrow">
   <div class="logo">🎧 Lily &amp; Ben 听力营 <small id="hstat"></small></div>
-  <nav id="nav"><button data-v="home">今日</button><button data-v="cal">日历</button><button data-v="role">🎭 角色扮演</button><button data-v="lib">故事库</button><button data-v="words">词汇本</button><button data-v="gram">句型本</button><button data-v="guide">说明</button></nav>
+  <nav id="nav"><button data-v="home">今日</button><button data-v="cal">日历</button><button data-v="role">🎭 角色扮演</button><button data-v="lib">故事库</button><button data-v="words">词汇本</button><button data-v="gram">句型本</button><button data-v="kd">考点本</button><button data-v="guide">说明</button></nav>
 </div></header>
 <main id="main"></main>
 <div id="rot"><div style="font-size:90px">📱↻</div><p>请把 iPad 横过来使用</p></div>
 
 <button class="sfix" id="sfix" title="声音变小或没声音时点一下">🔊 恢复声音</button>
 <audio id="A" preload="auto" playsinline></audio>
-<script src="../assets/lbdata.1131dfeffd.js"></script>
+<script src="../assets/lbdata.84020494f6.js"></script>
 <script>
 const ENV = __LB.ENV;
 // ===== 插画引擎：角色 + 场景（SVG） =====
@@ -735,12 +755,14 @@ function dayInfo(d){
   const lvName = ["", "第一阶段 · 小学 3–4 年级", "第二阶段 · 小学 5–6 年级", "第三阶段 · 初一–初二"][lv];
   return {d, ep, part, lv, lvName};
 }
-const STEP_NAMES = {show:"早餐磨耳朵（自动播放）", words:"今日新词", blind:"看图听故事", text:"字幕精听", echo:"逐句跟读", pats:"句型跟读", gram:"句型练习", quiz:"听力小测", role:"角色扮演", game:"听音选词", loop:"磨耳朵"};
+const STEP_NAMES = {show:"早餐磨耳朵（自动播放）", words:"今日新词", blind:"看图听故事", text:"字幕精听", echo:"逐句跟读", pats:"句型跟读", gram:"句型练习", quiz:"听力小测", role:"角色扮演", game:"听音选词", loop:"磨耳朵", kd:"语法考点", kdt:"考点小测"};
 function plan(d, kind){
   const {part} = dayInfo(d);
   if (kind==="m") return ["show"];
   const n = (GRAM.p[dayInfo(d).ep.ep]||[]).length;
-  return part==="A" ? ["words","text","echo", n?"gram":"pats","quiz"] : ["game","blind","role", n>1?"gram":"pats","quiz"];
+  const st = part==="A" ? ["words","text","echo", n?"gram":"pats"] : ["game","blind","role", n>1?"gram":"pats"];
+  if (kdToday(d)) st.push("kd"); else if (kdTestDay(d)) st.push("kdt");
+  st.push("quiz"); return st;
 }
 function streak(){ let n=0; for(let d=ST.cur; d>=1; d--){ const r=ST.rec[d]; if(r&&r.md&&r.ed) n++; else if(d!==ST.cur) break; } return n; }
 function doneCount(){ return Object.values(ST.rec).reduce((a,r)=>a+(r.md?1:0)+(r.ed?1:0),0); }
@@ -865,7 +887,7 @@ let VIEW = "home";
 $("#sfix").onclick=ev=>soundFix(ev.currentTarget);
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ if(SES && !SES.fin && !confirmLeave()) return; SES=null; go(b.dataset.v); });
 function confirmLeave(){ return true; }
-function go(v){ stopAudio(); VIEW=v; document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v)); ({home:vHome, cal:vCal, role:vRole, lib:vLib, words:vWords, gram:vGram, guide:vGuide})[v](); hstat(); window.scrollTo(0,0); }
+function go(v){ stopAudio(); VIEW=v; document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v)); ({home:vHome, cal:vCal, role:vRole, lib:vLib, words:vWords, gram:vGram, kd:vKd, guide:vGuide})[v](); hstat(); window.scrollTo(0,0); }
 function hstat(){ $("#hstat").textContent = `· 🔥 连续 ${streak()} 天 · 已打卡 ${doneCount()} / 180 次`; }
 
 // ---------- 首页 ----------
@@ -902,18 +924,20 @@ function vCal(){
 
 // ---------- 故事库 ----------
 function vLib(){
-  $("#main").innerHTML = [1,2,3].map(lv=>`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b>${dayInfo(lv*30).lvName}</b><span class="tip">点开可以自由听（不计入打卡）</span></div><div class="lib">${EPS.slice((lv-1)*15, lv*15).map(e=>`<button class="ep" data-e="${e.ep}"><div class="thumb" id="th${e.ep}"></div><div class="meta"><span class="tip">第 ${e.ep} 集 · Day ${e.ep*2-1}–${e.ep*2}</span><b class="en">${esc(e.title)}</b><span class="tip">${e.cn} · ${e.topic}</span></div></button>`).join("")}</div></div>`).join("");
+  $("#main").innerHTML = [1,2,3].map(lv=>`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b>${dayInfo(lv*30).lvName}</b><span class="tip">点开可以自由听（不计入打卡）</span></div><div class="lib">${EPS.slice((lv-1)*15, lv*15).map(e=>`<button class="ep" data-e="${e.ep}"><div class="thumb" id="th${e.ep}"></div><div class="meta"><span class="tip">第 ${e.ep} 集 · Day ${e.ep*2-1}–${e.ep*2}</span><b class="en">${esc(e.title)}</b><span class="tip">${e.cn} · ${e.topic}</span></div></button>`).join("")}</div></div>`).join("")
+    + (SISL.length ? `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b>新故事（姊妹故事）</b><span class="tip">和每集同样的人物和句型，换个新场景，用上 6 个拓展词。早餐磨耳朵里也会播。</span></div><div class="lib">${SISL.map(x=>`<button class="ep" data-e="${x.ep}"><div class="thumb" id="ts${x.base}"></div><div class="meta"><span class="tip">第 ${x.base} 集 · 新故事</span><b class="en">${esc(x.title)}</b><span class="tip">${x.cn}</span></div></button>`).join("")}</div></div>` : "");
+  document.querySelectorAll('[id^="ts"]').forEach(t=>{ const x=SISM[+t.id.slice(2)]; if(x) t.innerHTML=`<div style="width:100%;height:100%">${ART.scene(x.scenes[0], null)}</div>`; });
   // 缩略图延迟绘制
   const io = ("IntersectionObserver" in window) ? new IntersectionObserver(es=>es.forEach(x=>{ if(x.isIntersecting){ const id=+x.target.id.slice(2); x.target.innerHTML=`<div style="width:100%;height:100%">${ART.scene(EPS[id-1].scenes[0], null)}</div>`; io.unobserve(x.target);} })) : null;
   document.querySelectorAll(".thumb").forEach(t=>{ if(io) io.observe(t); else t.innerHTML=ART.scene(EPS[+t.id.slice(2)-1].scenes[0],null); });
   document.querySelectorAll(".ep").forEach(b=>b.onclick=()=>freePlay(+b.dataset.e));
 }
 function freePlay(ep, mode){
-  const e = EPS[ep-1]; mode = mode || "text";
+  const e = getEp(ep); mode = mode || "text";
   SES = null; stopAudio(); curScene = null;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===(mode==="role"?"role":"lib")));
   const M = [["text","📖 听故事"],["echo","🗣 逐句跟读"],["role","🎭 角色扮演"]];
-  $("#main").innerHTML = `<div class="row" style="margin-bottom:12px;justify-content:space-between"><div class="row"><button class="btn ghost" id="back">← 返回</button><b class="en" style="font-size:26px">${esc(e.title)}</b><span class="tip">第 ${e.ep} 集 · ${e.cn}</span></div>
+  $("#main").innerHTML = `<div class="row" style="margin-bottom:12px;justify-content:space-between"><div class="row"><button class="btn ghost" id="back">← 返回</button><b class="en" style="font-size:26px">${esc(e.title)}</b><span class="tip">${e.ep>100?`第 ${e.base} 集的新故事`:`第 ${e.ep} 集`} · ${e.cn}</span></div>
     <div class="row">${M.map(([k,t])=>`<button class="step ${k===mode?'on':''}" data-m="${k}" style="font-size:17px">${t}</button>`).join("")}</div></div><div id="body"></div>`;
   $("#back").onclick = ()=>go(mode==="role"?"role":"lib");
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>freePlay(ep, b.dataset.m));
@@ -940,9 +964,9 @@ function lazyThumbs(pre){
 // ---------- 词汇本 ----------
 function vWords(){
   const upto = dayInfo(ST.cur).ep.ep;
-  $("#main").innerHTML = `<div class="card"><b>已学到第 ${upto} 集，共 ${EPS.slice(0,upto).reduce((a,x)=>a+x.words.length,0)} 个单词</b><div class="tip">点卡片听发音。后面的集数也可以先看看。</div></div>` +
-    EPS.map(e=>`<div class="card" style="${e.ep>upto?'opacity:.55':''}"><div class="row" style="margin-bottom:10px"><b>第 ${e.ep} 集 <span class="en">${esc(e.title)}</span></b><span class="chip l${e.ep<=15?1:e.ep<=30?2:3}">${e.topic}</span></div><div class="wgrid">${e.words.map(([w,c,em],k)=>`<button class="wc" data-ep="${e.ep}" data-k="${k}"><span class="e">${em}</span><span class="en">${esc(w)}</span><span class="cn">${c}</span></button>`).join("")}</div><div style="margin-top:10px">${e.pats.map(([p,c],k)=>`<div class="pat" data-ep="${e.ep}" data-p="${k}"><div class="en">${esc(p)}</div><div class="tip">${c}</div></div>`).join("")}</div></div>`).join("");
-  document.querySelectorAll(".wc").forEach(b=>b.onclick=async()=>{ b.classList.add("hot"); await playKey(+b.dataset.ep, "w"+b.dataset.k); b.classList.remove("hot"); });
+  $("#main").innerHTML = `<div class="card"><b>已学到第 ${upto} 集，共 ${EPS.slice(0,upto).reduce((a,x)=>a+x.words.length+(SISM[x.ep]?SISM[x.ep].ext.length:0),0)} 个单词（含拓展词）</b><div class="tip">点卡片听发音。后面的集数也可以先看看。</div></div>` +
+    EPS.map(e=>`<div class="card" style="${e.ep>upto?'opacity:.55':''}"><div class="row" style="margin-bottom:10px"><b>第 ${e.ep} 集 <span class="en">${esc(e.title)}</span></b><span class="chip l${e.ep<=15?1:e.ep<=30?2:3}">${e.topic}</span></div><div class="wgrid">${e.words.map(([w,c,em],k)=>`<button class="wc" data-ep="${e.ep}" data-k="${k}"><span class="e">${em}</span><span class="en">${esc(w)}</span><span class="cn">${c}</span></button>`).join("")}</div>${SISM[e.ep]?`<div class="tip" style="margin:10px 0 6px">拓展词（新故事《${esc(SISM[e.ep].title)}》里用到）</div><div class="wgrid">${SISM[e.ep].ext.map(([w,c,em],k)=>`<button class="wc x" data-ep="${100+e.ep}" data-x="${k}"><span class="e">${em}</span><span class="en">${esc(w)}</span><span class="cn">${c}</span></button>`).join("")}</div>`:""}<div style="margin-top:10px">${e.pats.map(([p,c],k)=>`<div class="pat" data-ep="${e.ep}" data-p="${k}"><div class="en">${esc(p)}</div><div class="tip">${c}</div></div>`).join("")}</div></div>`).join("");
+  document.querySelectorAll(".wc").forEach(b=>b.onclick=async()=>{ b.classList.add("hot"); await playKey(+b.dataset.ep, b.dataset.x!=null?"x"+b.dataset.x:"w"+b.dataset.k); b.classList.remove("hot"); });
   document.querySelectorAll(".pat").forEach(b=>b.onclick=async()=>{ b.classList.add("hot"); await playKey(+b.dataset.ep, "p"+b.dataset.p); b.classList.remove("hot"); });
 }
 
@@ -986,6 +1010,152 @@ function vGuide(){
   bindAsrTest();
 }
 
+// ================= 语法考点 + 姊妹故事 =================
+const KDD = (typeof __LB!=="undefined" && __LB.KD) || {list:[], a:{}};
+const KDS = KDD.list; const KDM = {}; KDS.forEach((k,i)=>{ k.n=i+1; KDM[k.id]=k; });
+const SISL = (typeof __LB!=="undefined" && __LB.SIS) || [];
+const SISM = {}; SISL.forEach(s=>{ s.words=s.ext; SISM[s.base]=s; if(s.idx) IDX["ep"+s.ep]=s.idx; if(s.env) ENV[s.ep]=s.env; });
+function getEp(ep){ return ep>100 ? SISM[ep-100] : EPS[ep-1]; }
+function playT(t){ const x=(GRAM.a&&GRAM.a[t])||KDD.a[t]; if(!x) return Promise.resolve(false); return playRange(x[0], x[1], x[1]+x[2]); }
+function kstore(){ return (ST.kd = ST.kd || {}); }
+function kbank(){ return (ST.kdx = ST.kdx || {}); }
+const kdOfEp = ep => KDS.filter(k=>k.ep===ep);
+const KRV = [2,5,10];
+// 今天学哪个考点：本集的新考点（A 天第一个、B 天第二个）；没有就补一个之前没学的。每 7 天是考点小测日。
+function kdToday(d){
+  if (!KDS.length || d%7===0) return null;
+  const I=dayInfo(d), n=I.ep.ep, S=kstore(), own=kdOfEp(n);
+  let k = I.part==="A" ? own[0] : own[1];
+  if (k && S[k.id] && S[k.id].d!==d) k=null;
+  if (!k) k = KDS.find(x=>x.ep<=n && (!S[x.id] || S[x.id].d===d)) || null;
+  return k;
+}
+function kdTestDay(d){ return d%7===0 && Object.keys(kstore()).length>0; }
+const qKey = (k,qi) => k.id+"#"+qi;
+function kdMark(k, qi, ok, review){
+  const B=kbank(), key=qKey(k,qi), today=SES?SES.d:ST.cur;
+  if (!ok) B[key]={id:k.id, qi, d:today, n:((B[key]||{}).n||0)+1};
+  else if (review && B[key]) delete B[key];
+  save(ST);
+}
+// 每天小测里的 2 道考点复习题：错题本里的先来，再是学过后第 2、5、10 天到期的，“要多练”的每 3 天一次
+function kdReview(d, max){
+  const S=kstore(), B=kbank(), out=[], used=new Set();
+  Object.values(B).filter(b=>d>b.d && KDM[b.id]).sort((a,b)=>a.d-b.d).forEach(b=>{ if(out.length<max && !used.has(b.id)){ out.push({k:KDM[b.id], qi:b.qi, bank:true}); used.add(b.id); } });
+  Object.entries(S).filter(([id,v])=>KDM[id] && !used.has(id) && (KRV.some(iv=>d>=v.d+iv && !(v.rv||[]).includes(iv)) || (v.weak && d-(v.lr||v.d)>=3)))
+    .sort((a,b)=>(b[1].weak?1:0)-(a[1].weak?1:0) || a[1].d-b[1].d)
+    .forEach(([id,v])=>{ if(out.length>=max) return; const k=KDM[id], qs=k.qs.map((q,i)=>i).filter(i=>k.qs[i].t!=="s"); out.push({k, qi:qs[(d+k.n)%qs.length], iv:KRV.filter(iv=>d>=v.d+iv && !(v.rv||[]).includes(iv))}); used.add(id); });
+  return out;
+}
+function kdReviewed(x, ok){ const v=kstore()[x.k.id]; if(v){ if(x.iv) v.rv=[...new Set([...(v.rv||[]), ...x.iv])]; v.lr=SES?SES.d:ST.cur; if(!ok) v.weak=true; else if(!x.bank) v.weak=false; } kdMark(x.k, x.qi, ok, true); }
+// 一道考点题。cb(ok) 在孩子点“下一题”或自动继续后调用
+function kdQ(host, k, qi, cb, opts){
+  opts=opts||{}; const q=k.qs[qi]; let answered=false;
+  const head = `<div class="tip">${opts.head||""}<span class="chip kdc">考点 ${k.n} · ${esc(k.t)}</span></div>`;
+  const fb = (ok, extra)=>{ const f=host.querySelector(".kfb"); f.innerHTML = (ok?`<b class="okc">✓ 对了！</b>`:`<b class="badc">✗ 再看看</b>`) + (q.why?`<div class="tip">💡 ${esc(q.why)}</div>`:"") + (extra||"") + `<div class="ctrl"><button class="btn" id="knext">下一题 →</button></div>`;
+    tone(ok); if(ok) addStars(1); host.querySelector("#knext").onclick=()=>cb(ok); };
+  const say = t => t ? playT(t) : Promise.resolve();
+  if (q.t==="c"){
+    const order=shuffle(q.o.map((_,i)=>i)), st=esc(q.q).replace("___",'<span class="slot blank">＿＿</span>');
+    host.innerHTML = `<div class="kq">${head}<div class="kstem en">${st}</div><div class="tip">${esc(q.cn)}</div>
+      <div class="gopts">${order.map(i=>`<button class="gopt en" data-i="${i}">${esc(q.o[i])}</button>`).join("")}</div><div class="kfb"></div></div>`;
+    host.querySelectorAll(".gopt").forEach(b=>b.onclick=()=>{ if(answered) return; answered=true; const ok=+b.dataset.i===0;
+      b.classList.add(ok?"ok":"bad"); host.querySelector('.gopt[data-i="0"]').classList.add("ok");
+      const sl=host.querySelector(".slot.blank"); if(sl){ sl.textContent=q.o[0]; sl.classList.remove("blank"); }
+      fb(ok); say(q.full); });
+  } else if (q.t==="f"){
+    const w=q.s.split(" ");
+    host.innerHTML = `<div class="kq">${head}<div class="tip" style="font-size:18px">这句话有一个地方错了，点出错的那个词</div>
+      <div class="kfix en">${w.map((x,i)=>`<button class="kw" data-i="${i}">${esc(x)}</button>`).join(" ")}</div><div class="tip">${esc(q.cn)}</div><div class="kfb"></div></div>`;
+    host.querySelectorAll(".kw").forEach(b=>b.onclick=()=>{ if(answered) return; answered=true; const ok=+b.dataset.i===q.bad;
+      if(!ok) b.classList.add("bad"); const r=host.querySelector(`.kw[data-i="${q.bad}"]`); r.classList.add("hit");
+      fb(ok, `<div class="kright en">✓ ${esc(q.full)}</div>`); say(q.full); });
+  } else if (q.t==="o"){
+    const toks=q.ans.split(" "), order=shuffle(toks.map((_,i)=>i)); let got=[];
+    host.innerHTML = `<div class="kq">${head}<div class="tip" style="font-size:18px">按顺序点词，排成一句话：${esc(q.cn)}</div>
+      <div class="kline en" id="kline"><span class="tip">（点下面的词）</span></div>
+      <div class="kpool">${order.map(i=>`<button class="kw en" data-i="${i}">${esc(toks[i])}</button>`).join("")}</div>
+      <div class="ctrl"><button class="btn ghost sm" id="kundo">↩ 退一个</button></div><div class="kfb"></div></div>`;
+    const line=host.querySelector("#kline");
+    const draw=()=>{ line.innerHTML = got.length ? got.map(i=>`<span class="kt">${esc(toks[i])}</span>`).join(" ") : `<span class="tip">（点下面的词）</span>`;
+      host.querySelectorAll(".kpool .kw").forEach(b=>b.classList.toggle("used", got.includes(+b.dataset.i))); };
+    host.querySelectorAll(".kpool .kw").forEach(b=>b.onclick=()=>{ if(answered) return; const i=+b.dataset.i; if(got.includes(i)) return; got.push(i); draw();
+      if (got.length===toks.length){ answered=true; const s=got.map(i=>toks[i]).join(" "); const ok=s===q.ans || s.toLowerCase()===q.ans.toLowerCase();
+        line.classList.add(ok?"ok":"bad"); fb(ok, ok?"":`<div class="kright en">✓ ${esc(q.ans)}</div>`); say(q.ans); } });
+    host.querySelector("#kundo").onclick=()=>{ if(answered) return; got.pop(); draw(); };
+  } else {   // s：看中文说英文
+    host.innerHTML = `<div class="kq">${head}<div class="tip" style="font-size:18px">用刚学的规则，说出这句话</div>
+      <div class="kstem">${esc(q.cn)}</div><div class="gsay en" id="ksay"><span class="tip">（说完整句）</span></div><div class="turn" id="turn"></div><div class="kfb"></div></div>`;
+    micPrime();
+    speakTurn(q.en, ()=>playT(q.en), {subEn:host.querySelector("#ksay"), hide:true, mask:`<span class="tip">（说完整句）</span>`, dur:Math.max(1.5, q.en.split(" ").length*0.42)}).then(r=>{
+      if (r.aborted || !host.isConnected) return; answered=true; const ok = r.mode==="manual" ? true : r.score>=PASS;
+      const s=host.querySelector("#ksay"); if(s && !s.querySelector(".w")) s.textContent=q.en;
+      host.querySelector(".turn").innerHTML=""; fb(ok, `<div class="kright en">✓ ${esc(q.en)}</div>`); say(q.en); });
+  }
+}
+// 讲解卡（晚上的考点步骤、考点本、早餐磨耳朵都用它）
+function kdCardHTML(k){
+  return `<div class="kcard"><div class="kh"><span class="chip kdc">考点 ${k.n}</span><b>${esc(k.t)}</b></div>
+    <div class="krule">${esc(k.rule)}</div>
+    <div class="kpairs">${k.pairs.map(p=>`<div class="kp"><button class="kok en" data-t="${esc(p[0])}">✓ ${esc(p[0])}</button><span class="kbad en">✗ ${esc(p[1])}</span><span class="tip">${esc(p[2])}</span></div>`).join("")}</div>
+    <div class="ktip">🔑 ${esc(k.tip)}</div>
+    <div class="kex">${k.ex.map(([en,cn])=>`<button class="kexb" data-t="${esc(en)}"><span class="en">🔊 ${esc(en)}</span><span class="tip">${esc(cn)}</span></button>`).join("")}</div></div>`;
+}
+function bindKdCard(root){ root.querySelectorAll("[data-t]").forEach(b=>b.onclick=async()=>{ b.classList.add("hot"); await playT(b.dataset.t); b.classList.remove("hot"); }); }
+function stepKd(body, e, done, opts){
+  opts=opts||{}; const k=opts.k || kdToday(SES?SES.d:ST.cur); if(!k){ body.innerHTML=`<div class="card center tip">今天没有新的考点。</div>`; done(); return; }
+  let run=0; const alive=my=>my===run && body.isConnected;
+  const intro = async ()=>{ const my=++run;
+    body.innerHTML = `<div class="card">${kdCardHTML(k)}<div class="ctrl"><button class="btn ghost" id="kplay">🔊 再听一遍例句</button><button class="btn" id="kgo">开始练习（6 题）→</button></div></div>`;
+    bindKdCard(body); $("#kgo").onclick=()=>{ run++; stopAudio(); practice(); };
+    const playAll = async m=>{ for(const [en] of k.ex){ if(!alive(m)) return; const b=body.querySelector(`.kexb[data-t="${CSS.escape(en)}"]`); if(b) b.classList.add("hot"); await playT(en); if(b) b.classList.remove("hot"); await sleep(500); } };
+    $("#kplay").onclick=()=>{ const m=++run; playAll(m); };
+    await sleep(400); playAll(my); };
+  const res=[];
+  const practice = ()=>{ let i=0; const next=()=>{ if(i>=k.qs.length) return finish();
+      body.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(k.t)}</b><span class="tip">第 ${i+1} / ${k.qs.length} 题 <span class="starbox" id="starbox"></span></span></div><div id="kqh"></div></div>`;
+      const qi=i; kdQ($("#kqh"), k, qi, ok=>{ res.push(ok); if(!opts.free) kdMark(k, qi, ok, false); i++; next(); }); };
+    next(); };
+  const finish = ()=>{ const right=res.filter(Boolean).length;
+    if (!opts.free){ const S=kstore(), old=S[k.id]||{}; S[k.id]={d:old.d||(SES?SES.d:ST.cur), sc:Math.max(old.sc||0, right), weak:right<5, rv:old.rv||[], lr:old.lr}; save(ST); }
+    body.innerHTML=`<div class="card center"><div style="font-size:56px">${right===6?"🏆":right>=5?"🌟":"💪"}</div><div class="big">${right} / 6</div>
+      <div class="tip">${right>=5?"这个考点掌握得不错！之后的小测里还会再考它。":"有几题错了，已经放进错题本，过几天会再考。"}它也在「考点本」里，随时能复习。</div>
+      <div class="ctrl"><button class="btn ghost" id="kre">再看一遍讲解</button></div></div>`;
+    $("#kre").onclick=()=>stepKd(body, e, ()=>{}, Object.assign({}, opts, {k, free:true})); done(); };
+  intro();
+}
+// 每 7 天的考点小测：10 题，错题本里的优先，然后是要多练的，再随机抽学过的
+function kdPickTest(n){
+  const S=kstore(), B=kbank(), out=[], seen=new Set(); const add=(k,qi,bank)=>{ const key=qKey(k,qi); if(seen.has(key)||out.length>=n||k.qs[qi].t==="s") return; seen.add(key); out.push({k,qi,bank}); };
+  Object.values(B).forEach(b=>KDM[b.id]&&add(KDM[b.id], b.qi, true));
+  const learned=shuffle(Object.keys(S).filter(id=>KDM[id])).sort((a,b)=>(S[b].weak?1:0)-(S[a].weak?1:0));
+  for (let r=0; r<6 && out.length<n; r++) learned.forEach(id=>{ const k=KDM[id], qs=shuffle(k.qs.map((_,i)=>i)); for(const qi of qs){ const l=out.length; add(k,qi,false); if(out.length>l) break; } });
+  return out;
+}
+function stepKdt(body, e, done, opts){
+  opts=opts||{}; const L = opts.list || kdPickTest(10);
+  if (!L.length){ body.innerHTML=`<div class="card center tip">还没有学过的考点。</div>`; done(); return; }
+  let i=0, right=0;
+  const next=()=>{ if(i>=L.length){ body.innerHTML=`<div class="card center"><div style="font-size:56px">${right===L.length?"🏆":right>=L.length*0.8?"🌟":"💪"}</div><div class="big">${right} / ${L.length}</div><div class="tip">${opts.title||"考点小测"}完成。错的题进了错题本，答对就会移出。</div></div>`; done(); return; }
+    const x=L[i]; body.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b>${opts.title||"🧩 考点小测"}</b><span class="tip">第 ${i+1} / ${L.length} 题 <span class="starbox" id="starbox"></span></span></div><div id="kqh"></div></div>`;
+    kdQ($("#kqh"), x.k, x.qi, ok=>{ if(ok) right++; kdReviewed(x, ok); i++; next(); }); };
+  next();
+}
+// 考点本
+function vKd(){
+  const S=kstore(), B=kbank(), cur=dayInfo(ST.cur).ep.ep, nb=Object.keys(B).length;
+  const st = k => S[k.id] ? (S[k.id].weak ? `<span class="badc">要多练</span>` : `<span class="okc">${"★".repeat(S[k.id].sc>=6?3:S[k.id].sc>=5?2:1)}</span>`) : (k.ep<=cur ? `<span class="tip">待学</span>` : `<span class="tip">第 ${k.ep} 集学</span>`);
+  $("#main").innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><div><b style="font-size:22px">考点本</b> <span class="tip">已学 ${Object.keys(S).filter(id=>KDM[id]).length} / ${KDS.length} 个语法考点。点开看讲解、做练习。</span></div>
+      <button class="btn ${nb?"":"ghost"}" id="kbank" ${nb?"":"disabled"}>📕 错题本（${nb} 题）</button></div></div>
+    <div class="kbook">${KDS.map(k=>`<button class="kb ${S[k.id]?(S[k.id].weak?"weak":"ok"):""}" data-id="${k.id}"><div class="row" style="justify-content:space-between"><span class="chip kdc">考点 ${k.n} · 第 ${k.ep} 集</span>${st(k)}</div><b>${esc(k.t)}</b><span class="tip">${esc(k.tip)}</span></button>`).join("")}</div>`;
+  document.querySelectorAll(".kb").forEach(b=>b.onclick=()=>{ const k=KDM[b.dataset.id];
+    $("#main").innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="back">← 考点本</button></div><div id="body"></div>`;
+    $("#back").onclick=()=>go("kd"); stepKd($("#body"), null, ()=>{}, {k, free: !!S[k.id] || k.ep>cur}); });
+  const kb=$("#kbank"); if(kb && nb) kb.onclick=()=>{ const L=Object.values(B).filter(b=>KDM[b.id]).map(b=>({k:KDM[b.id], qi:b.qi, bank:true}));
+    $("#main").innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="back">← 考点本</button></div><div id="body"></div>`;
+    $("#back").onclick=()=>go("kd"); stepKdt($("#body"), null, ()=>{}, {list:L, title:"📕 错题本"}); };
+}
+
 // ---------- 打卡流程 ----------
 function startSes(d, kind){
   const r = rec(d);
@@ -1007,7 +1177,7 @@ function renderSes(){
   const s = SES.steps[SES.i]; const body = $("#body");
   const done = ()=>{ SES.done[SES.i]=true; SES.active=false; const b=document.querySelector(`.step[data-i="${SES.i}"]`); if(b) b.classList.add("done"); const n=$("#next"); if(n){ n.className="btn"; n.textContent = SES.i<SES.steps.length-1 ? "完成！下一步 →" : "完成"; } drawBar(); };
   if (SES.steps[SES.i]==="loop" || SES.steps[SES.i]==="show") $("#next").style.display="none";
-  ({show:stepShow, words:stepWords, blind:stepBlind, text:stepText, echo:stepEcho, pats:stepPats, gram:stepGram, quiz:stepQuiz, role:stepRole, game:stepGame, loop:stepLoop})[s](body, e, done);
+  ({show:stepShow, words:stepWords, blind:stepBlind, text:stepText, echo:stepEcho, pats:stepPats, gram:stepGram, quiz:stepQuiz, role:stepRole, game:stepGame, loop:stepLoop, kd:stepKd, kdt:stepKdt})[s](body, e, done);
 }
 function nextStep(){ if (SES.i < SES.steps.length-1){ SES.i++; SES.active=false; renderSes(); } }
 
@@ -1233,12 +1403,19 @@ function vGram(){
 function stepQuiz(body, e, done){
   // 前 5 题考故事有没有听懂；后面是句型题：本集学过的句型 + 到期复习的旧句型
   const GQ = SES ? gramQuiz(e) : [];
-  const Q = e.quiz.map((q,i)=>({t:"story", q, i})).concat(GQ.map(x=>({t:"gram", x})));
+  const KQ = SES ? kdReview(SES.d, 2) : [];
+  const shortQ = SES && SES.steps.some(x=>x==="kd"||x==="kdt");   // 有考点的日子，故事题只做 3 道，总时间不变
+  const Q = e.quiz.slice(0, shortQ?3:e.quiz.length).map((q,i)=>({t:"story", q, i})).concat(GQ.map(x=>({t:"gram", x}))).concat(KQ.map(x=>({t:"kd", x})));
   const N = Q.length;
-  const Z = {i:0, right:0, order:Q.map(o=>shuffle((o.t==="story"?o.q.opts:o.x.g.fill[1]).map((_,m)=>m)))};
+  const Z = {i:0, right:0, order:Q.map(o=>shuffle((o.t==="story"?o.q.opts:o.t==="gram"?o.x.g.fill[1]:[]).map((_,m)=>m)))};
   const draw = ()=>{
     if (Z.i>=N){ const all=Z.right===N; body.innerHTML = `<div class="card center"><div style="font-size:64px">${all?"🏆":Z.right>=N*0.6?"🌟":"💪"}</div><div class="big">${Z.right} / ${N}</div><div class="tip">${all?"全对！":"没关系，错的句型过几天还会再考"}</div><div class="ctrl"><button class="btn ghost" id="again">再做一次</button></div></div>`; const r=rec(SES.d); r.q=Math.max(r.q||0,Z.right); save(ST); done(); $("#again").onclick=()=>stepQuiz(body,e,()=>{}); return; }
     const o=Q[Z.i];
+    if (o.t==="kd"){
+      body.innerHTML = `<div class="card"><div id="kqh"></div></div>`;
+      kdQ($("#kqh"), o.x.k, o.x.qi, ok=>{ if(ok) Z.right++; kdReviewed(o.x, ok); Z.i++; draw(); }, {head:`第 ${Z.i+1} / ${N} 题 <span class="chip gq">${o.x.bank?"错题再练":"复习考点"}</span> `});
+      return;
+    }
     if (o.t==="gram"){
       const g=o.x.g, [stem, opts, ans, cn]=g.fill;
       body.innerHTML = `<div class="card center"><div class="tip">第 ${Z.i+1} / ${N} 题 <span class="chip gq">${o.x.cur?"本集句型":"复习句型"}</span></div>
@@ -1285,15 +1462,29 @@ function stepGame(body, e, done){
   draw();
 }
 // 0. 早餐磨耳朵：一点开始，全程自动，不需要互动
+// 早餐磨耳朵播放列表：今天的故事最多 2 遍；其余是新故事（姊妹故事）、拓展词、考点例句和按间隔复习的旧故事
+function showItems(e){
+  const n=e.ep, out=[], add=(type,x)=>{ if(x) out.push({type, e:x}); }, st=m=>m>=1&&m<=EPS.length?EPS[m-1]:null, ss=m=>SISM[m]||null;
+  const kdNow=KDS.filter(k=>k.ep<=n), kdCur=kdNow.filter(k=>k.ep===n), kdOld=kdNow.filter(k=>k.ep<n);
+  add("words", e); add("story", e); add("ext", ss(n)); add("story", ss(n)); add("pats", e);
+  (kdCur.length?kdCur:kdNow.slice(-1)).forEach(k=>out.push({type:"kd", k}));
+  add("story", st(n-1)); add("story", ss(n-1)); add("story", e); add("words", st(n-1));
+  const DUR={story:95, words:60, ext:28, pats:35, kd:55};
+  const total=()=>out.reduce((a,x)=>a+(x.e&&x.e.ep>100&&x.type==="story"?70:DUR[x.type]),0);
+  const offs=[...new Set([3,7,14,2,5,10,21,30,4,6,9,12,17,25,35,40,8,11,13,15,16,18,19,20,22,23,24,26,27,28,29,31,32,33,34,36,37,38,39,41,42,43,44])].filter(o=>n-o>=1);
+  let t=0, sis2=false;
+  for (const o of offs){ if (total()>=50*60) break;
+    add("story", st(n-o));
+    if (t%2===0) add("story", ss(n-o)); else add("ext", ss(n-o));
+    if (kdOld.length && t%2===1) out.push({type:"kd", k:kdOld[((SES?SES.d:n)*3+t)%kdOld.length]});
+    if (!sis2 && t===2){ add("story", ss(n)); sis2=true; }
+    t++; }
+  if (!sis2) add("story", ss(n));
+  return out;
+}
 function stepShow(body, e, done){
-  const prev = EPS[e.ep-2], prev2 = EPS[e.ep-3];
-  const items = [{type:"words", e}, {type:"story", e}, {type:"pats", e}];
-  if (prev) items.push({type:"story", e:prev});
-  items.push({type:"story", e});
-  if (prev) items.push({type:"words", e:prev});
-  if (prev2) items.push({type:"story", e:prev2});
-  items.push({type:"pats", e}); if (prev) items.push({type:"pats", e:prev});
-  const label = it => it.type==="story" ? `故事《${it.e.title}》` : it.type==="words" ? `第 ${it.e.ep} 集单词` : `第 ${it.e.ep} 集句型`;
+  const items = showItems(e);
+  const label = it => it.type==="story" ? (it.e.ep>100?`新故事《${it.e.title}》`:`故事《${it.e.title}》`) : it.type==="words" ? `第 ${it.e.ep} 集单词` : it.type==="ext" ? `第 ${it.e.base} 集拓展词` : it.type==="kd" ? `考点：${it.k.t}` : `第 ${it.e.ep} 集句型`;
   body.innerHTML = `<div class="show">` + stageHTML() + `<div class="sub" id="sub"><div class="who"></div><div class="en">吃早饭的时候听，不用操作，点一下就开始 🍳</div><div class="cn">会自动循环播放到满 40 分钟，然后自动打卡</div></div>
     <div class="ctrl" id="sc1"><button class="btn bigplay" id="go">▶ 开始播放</button></div>
     <div class="now" style="margin-top:4px"><span>正在播放：<b id="nowp">—</b></span><span id="sc2" style="display:none"><button class="btn ghost" id="pause">⏸ 暂停</button> <button class="btn ghost" id="resume">▶ 继续</button></span><span>接下来：<span id="nextp">${label(items[0])}</span></span></div></div>`;
@@ -1317,12 +1508,21 @@ function stepShow(body, e, done){
       onT = ()=>{ if(!document.getElementById("sub")){ detach(); return; } const t=A.currentTime; let k=-1; for(let q=0;q<L.length;q++){ if(t>=L[q].start-0.05) k=q; else break; } if(k>=0&&k!==cl){ cl=k; drawStage(box,it.e,L[k].i,L[k].spk); tx("#sub .who", NAMES[L[k].spk]); tx("#sub .en", L[k].txt); tx("#sub .cn", it.e.scenes[L[k].i].cn); } };
       A.addEventListener("timeupdate", onT);
       ok = await playRange(it.e.ep, K(it.e.ep,"title")[0], storyEnd(it.e));
+    } else if (it.type==="kd"){
+      const k = it.k; drawStage(box, EPS[Math.min(k.ep, e.ep)-1], 0, null);
+      const steps = k.ex.map(([en,cn])=>({en, cn, mark:"例句"})).concat(k.pairs.map(p=>({en:p[0], cn:p[2], bad:p[1], mark:"对 / 错"})));
+      for (let q=0; q<steps.length; q++){ const x=steps[q]; await hold(); if(!alive(my)) return;
+        card(`<span class="k">考点 ${k.n} · ${esc(k.t)}</span><div class="w pop" style="font-size:44px">✓ ${esc(x.en)}</div>${x.bad?`<div class="c" style="text-decoration:line-through;color:#c0392b">✗ ${esc(x.bad)}</div>`:""}<div class="c">${esc(x.cn)}</div>${q===0?`<div class="c" style="font-size:18px;max-width:900px">${esc(k.tip)}</div>`:""}`, "pat");
+        tx("#sub .who", "考点"); tx("#sub .en", x.en); tx("#sub .cn", k.t);
+        ok = await playT(x.en); if(!ok || !alive(my)) return; await sleep(800); await hold();
+        if (!x.bad){ ok = await playT(x.en); if(!ok || !alive(my)) return; } await sleep(1000); }
+      uncard();
     } else {
-      const x = it.e, isW = it.type==="words";
-      const list = isW ? x.words.map((w,k)=>["w"+k, w[0], w[1], w[2]]) : x.pats.map((p,k)=>["p"+k, p[0], p[1], "💬"]);
+      const x = it.e, isW = it.type==="words" || it.type==="ext";
+      const list = it.type==="ext" ? x.ext.map((w,k)=>["x"+k, w[0], w[1], w[2]]) : isW ? x.words.map((w,k)=>["w"+k, w[0], w[1], w[2]]) : x.pats.map((p,k)=>["p"+k, p[0], p[1], "💬"]);
       drawStage(box, x, 0, null);
       for (let q=0; q<list.length; q++){ const [k,en,cn,em]=list[q]; await hold(); if(!alive(my)) return;
-        card(`<span class="k">${isW?"单词":"句型"} ${q+1} / ${list.length}</span><div class="e pop">${em}</div><div class="w pop">${esc(en)}</div><div class="c">${cn}</div>`, isW?"":"pat");
+        card(`<span class="k">${it.type==="ext"?"拓展词":isW?"单词":"句型"} ${q+1} / ${list.length}</span><div class="e pop">${em}</div><div class="w pop">${esc(en)}</div><div class="c">${cn}</div>`, isW?"":"pat");
         tx("#sub .who", isW?"单词":"句型"); tx("#sub .en", en); tx("#sub .cn", cn);
         ok = await playKey(x.ep, k); if(!ok || !alive(my)) return; await sleep(700); await hold();
         ok = await playKey(x.ep, k); if(!ok || !alive(my)) return; await sleep(900); }
