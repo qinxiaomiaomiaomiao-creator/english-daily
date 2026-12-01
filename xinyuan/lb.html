@@ -1736,10 +1736,14 @@ try{ go("home"); }catch(err){ diag("home: "+(err&&err.message)); }
 <script>
 window.__api = {
   // 早晚各走各的：早上听下一个没听的；晚上练下一个没练的（不超过早上）；今天做完的那一天保持显示“完成”
-  pick(kind){ const t=ymdL(), K=kind==="m"?"md":"ed", DT=kind==="m"?"mdate":"edate";
-    const today=Object.entries(ST.rec).filter(([k,v])=>v&&v[K]&&v[DT]===t).map(([k])=>+k).sort((a,b)=>b-a)[0];
-    let next=1; while(next<TOTAL && ST.rec[next] && ST.rec[next][K]) next++;
+  // ST.from：跳过以后从哪一天往后排（跳过的天还算没完成，可以在“进度”里补）
+  pick(kind){ const t=ymdL(), K=kind==="m"?"md":"ed", DT=kind==="m"?"mdate":"edate", from=Math.min(TOTAL, ST.from||1);
+    const today=Object.entries(ST.rec).filter(([k,v])=>v&&v[K]&&v[DT]===t&&+k>=from).map(([k])=>+k).sort((a,b)=>b-a)[0];
+    let next=from; while(next<TOTAL && ST.rec[next] && ST.rec[next][K]) next++;
     return today || next; },
+  // 跳到某一天开始学（只往后跳）
+  epOf(d){ return dayInfo(d).ep.ep; },
+  jump(d){ d=Math.max(1, Math.min(TOTAL, d)); ST.from=d; ST.cur=d; save(ST); try{ hstat(); }catch(e){} return d; },
   slot(kind){ const d=this.pick(kind), I=dayInfo(d), r=rec(d), e=I.ep, K=kind==="m"?"md":"ed";
     return {day:d, ep:e.ep, title:e.title, cn:e.cn, done:!!r[K], man:!!r[K+"man"], t:r[kind]||0, steps:plan(d,kind).map(s=>STEP_NAMES[s])}; },
   // 手动完成：两个孩子在同一台 iPad 上一起磨耳朵时，另一个孩子在自己的页面里点一下记上
