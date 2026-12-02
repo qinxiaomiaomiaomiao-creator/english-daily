@@ -695,18 +695,17 @@ function matchScore(T, H){
 // ---- 麦克风（没有语音识别时用） ----
 const MIC = {stream:null, ctx:null, state:"unknown"};
 // ---- 🔊 恢复声音：一键把音频全部重置（麦克风关掉、音频模式切换一下、音频引擎和播放器重建）
+// iPad 用过麦克风/语音识别以后，系统会一直停在“通话”音量。只关麦克风、切模式不一定能退出来，
+// 最可靠的是把页面重新载入：先把做到哪一步存好，载入后自动回到这里接着做。
 async function soundFix(btn){
   if(btn) btn.classList.add("busy");
-  micRelease();
-  const sess=[navigator.audioSession]; try{ if(window.parent!==window) sess.push(window.parent.navigator.audioSession); }catch(e){}
-  for(const S of sess){ if(!S) continue; try{ S.type="transient"; }catch(e){} }
+  try{ if(TURN) TURN.abort(); }catch(e){}
+  micRelease(); stopAudio();
   try{ if(MIC.ctx){ const c=MIC.ctx; MIC.ctx=null; c.close(); } }catch(e){}
-  await sleep(150);
-  for(const S of sess){ if(!S) continue; try{ S.type="playback"; }catch(e){} }
-  try{ const C=window.AudioContext||window.webkitAudioContext; if(C){ MIC.ctx=new C(); MIC.ctx.resume(); } }catch(e){}
-  try{ const wasEnd=A.paused; A.pause(); curUrl=""; A.removeAttribute("src"); A.load(); }catch(e){}
-  LISTENING=0; tone(true);
-  if(btn){ btn.classList.remove("busy"); const t=btn.textContent; btn.textContent="✓ 好了"; setTimeout(()=>btn.textContent=t, 1600); }
+  try{ if(SES){ const r=rec(SES.d); r[SES.kind]=Math.max(r[SES.kind]||0, SES.t||0); sesSave(); } save(ST); }catch(e){}
+  if (window.parent!==window && typeof parent.LBSoundReset==="function") return parent.LBSoundReset();
+  try{ sessionStorage.setItem("lb_resume", JSON.stringify({view:VIEW, d:SES&&SES.d, kind:SES&&SES.kind})); }catch(e){}
+  location.reload();
 }
 function micPrime(){   // 在点按钮的那一刻调用：iPad 要求声音和麦克风由点击触发
   try{ if(!MIC.ctx){ const C=window.AudioContext||window.webkitAudioContext; if(C) MIC.ctx=new C(); } if(MIC.ctx&&MIC.ctx.state!=="running") MIC.ctx.resume(); }catch(e){}
@@ -894,18 +893,36 @@ function srcFor(ep){
   return AUDIO_BASE + key;
 }
 let playId = 0, segTimer = null, curAudioEp = 0;
+let HOLD = false;   // 用户按了暂停：这时不做“卡住”检测，也不自动接着放
 function stopAudio(){ playId++; clearInterval(segTimer); segTimer=null; try{A.pause();}catch(e){} }
+function pauseAudio(){ HOLD = true; try{ A.pause(); }catch(e){} }
+// 继续播放：iPad 暂停久了会把缓冲丢掉，直接 play() 可能一直卡在“等待”；先原地跳一下再放，下面的检测再兜底
+function resumeAudio(){ HOLD = false; if (!LISTENING) sessSet("playback"); ctxWake();
+  if (!segTimer) return; try{ const t=A.currentTime; A.currentTime = t; }catch(e){} const p=A.play(); if (p && p.catch) p.catch(()=>{}); }
+document.addEventListener("visibilitychange", ()=>{   // 锁屏回来，系统把声音停了：没按暂停就接着放
+  if (document.visibilityState==="visible" && segTimer && !HOLD && A.paused){ const p=A.play(); if (p && p.catch) p.catch(()=>{}); } });
 function playRange(ep, start, end){
   return new Promise(resolve=>{
-    stopAudio(); if(!LISTENING) sessSet("playback"); const id = playId; const url = srcFor(ep); curAudioEp = ep;
+    stopAudio(); HOLD=false; if(!LISTENING) sessSet("playback"); const id = playId; const url = srcFor(ep); curAudioEp = ep;
     if (curUrl!==url){ curUrl=url; A.src=url; A.load(); }
     let retry=false;
     const p = A.play(); if (p && p.catch) p.catch(()=>{});
     const go = ()=>{ if(id!==playId) return resolve(false); try{ A.currentTime=Math.max(0,start-0.25); }catch(e){}   // 提前 0.25 秒（段与段之间至少 0.6 秒静音），避免开头被吞
       const pp=A.play(); if(pp&&pp.catch) pp.catch(()=>{});
       const t0=A.currentTime;   // 1.8 秒还没往前走（声音卡住了）：重新载入再放一次
-      if(!retry) setTimeout(()=>{ if(id===playId && A.currentTime<=t0+0.05 && !A.ended){ diag("audio stalled, reloading"); retry=true; clearInterval(segTimer); curUrl=url; A.src=url; A.load(); A.addEventListener("loadedmetadata", go, {once:true}); } }, 1800);
-      segTimer = setInterval(()=>{ if(id!==playId){ clearInterval(segTimer); return resolve(false);} if(A.currentTime>=end+0.05||A.ended){ clearInterval(segTimer); segTimer=null; A.pause(); resolve(true);} }, 40); };
+      if(!retry) setTimeout(()=>{ if(id===playId && !HOLD && A.currentTime<=t0+0.05 && !A.ended){ diag("audio stalled, reloading"); retry=true; clearInterval(segTimer); curUrl=url; A.src=url; A.load(); A.addEventListener("loadedmetadata", go, {once:true}); } }, 1800);
+      // 播放中一直盯着：没按暂停、却 2.5 秒没往前走，就从当前位置重新载入接着放（最多 3 次，再不行就跳过这一段）
+      let lastT=-1, lastMove=Date.now(), fixes=0;
+      segTimer = setInterval(()=>{ if(id!==playId){ clearInterval(segTimer); return resolve(false);} if(A.currentTime>=end+0.05||A.ended){ clearInterval(segTimer); segTimer=null; A.pause(); resolve(true); return; }
+        const now=Date.now(), ct=A.currentTime;
+        if (HOLD || Math.abs(ct-lastT)>0.01){ lastT=ct; lastMove=now; return; }
+        if (now-lastMove < 2500) return;
+        lastMove=now; fixes++; diag("audio stuck at "+ct.toFixed(1)+", fix "+fixes);
+        if (fixes>3){ clearInterval(segTimer); segTimer=null; A.pause(); resolve(true); return; }
+        if (A.paused && fixes===1){ const pp=A.play(); if(pp&&pp.catch) pp.catch(()=>{}); return; }
+        const at=Math.max(start-0.25, ct); curUrl=url; A.src=url; A.load();
+        A.addEventListener("loadedmetadata", ()=>{ if(id!==playId) return; try{ A.currentTime=at; }catch(e){} if(!HOLD){ const pp=A.play(); if(pp&&pp.catch) pp.catch(()=>{}); } }, {once:true});
+      }, 40); };
     if (A.readyState>=1) go(); else A.addEventListener("loadedmetadata", go, {once:true});
   });
 }
@@ -1348,8 +1365,8 @@ function storyPlayer(body, e, blind, done, opts={}){
     body.querySelectorAll(".ln").forEach(x=>{ const on=+x.dataset.n===n; x.classList.toggle("cur", on); if(on) x.scrollIntoView({block:"center",behavior:"smooth"}); }); };
   const onT = ()=>{ if(!document.getElementById("sub")){ A.removeEventListener("timeupdate",onT); return; } const t=A.currentTime; let n=-1; for(let q=0;q<L.length;q++){ if(t>=L[q].start-0.05) n=q; else break; } if(n>=0 && n!==cl){ cl=n; show(n); } };
   $("#play").onclick = async ()=>{ cl=-1; A.removeEventListener("timeupdate",onT); A.addEventListener("timeupdate",onT); const ok = await playRange(e.ep, K(e.ep,"title")[0], storyEnd(e)); A.removeEventListener("timeupdate",onT); if(ok){ tx("#sub .en", "🎉 听完啦！"); tx("#sub .who", ""); done(); } };
-  $("#pause").onclick = ()=>A.pause();
-  $("#resume").onclick = ()=>{ const p=A.play(); p&&p.catch&&p.catch(()=>{}); };
+  $("#pause").onclick = ()=>pauseAudio();
+  $("#resume").onclick = ()=>resumeAudio();
   if (blind) $("#peek").onclick = ()=>$("#sub").classList.toggle("blind");
   body.querySelectorAll(".ln").forEach(x=>x.onclick=()=>{ A.removeEventListener("timeupdate",onT); const n=+x.dataset.n; show(n); playRange(e.ep, L[n].start, L[n].start+L[n].dur); });
 }
@@ -1687,8 +1704,8 @@ function stepShow(body, e, done){
   const from = SES && SES.pos ? SES.pos % items.length : 0;
   if (from){ tx("#sub .en", "上次听到：" + label(items[from])); tx("#sub .cn", "点一下接着往下听，已经听的时间都记着"); tx("#nextp", label(items[from])); tx("#go", "▶ 接着播放"); }
   $("#go").onclick = ()=>{ run++; lock(); paused=false; SES.active=true; $("#sc1").style.display="none"; $("#sc2").style.display=""; playItem(from, run); };
-  $("#pause").onclick = ()=>{ paused=true; SES.active=false; A.pause(); };
-  $("#resume").onclick = ()=>{ paused=false; SES.active=true; if(segTimer){ const p=A.play(); p&&p.catch&&p.catch(()=>{}); } };
+  $("#pause").onclick = ()=>{ paused=true; SES.active=false; pauseAudio(); };
+  $("#resume").onclick = ()=>{ paused=false; SES.active=true; resumeAudio(); };
 }
 // 8. 磨耳朵
 function stepLoop(body, e, done){
@@ -1724,8 +1741,8 @@ function stepLoop(body, e, done){
     await sleep(1200); playItem(n+1, my);
   };
   $("#go").onclick = ()=>{ run++; playItem(0, run); };
-  $("#pause").onclick = ()=>A.pause();
-  $("#resume").onclick = ()=>{ const p=A.play(); p&&p.catch&&p.catch(()=>{}); };
+  $("#pause").onclick = ()=>pauseAudio();
+  $("#resume").onclick = ()=>resumeAudio();
   $("#skip").onclick = ()=>{ run++; stopAudio(); playItem(cur+1, run); };
   body.querySelectorAll(".ln").forEach(x=>x.onclick=()=>{ run++; playItem(+x.dataset.n, run); });
 }

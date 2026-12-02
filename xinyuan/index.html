@@ -683,13 +683,26 @@ function syncSubInner(){
 // 专注模式：任务全屏，只留左上角 ✕；做完自动回今日
 const TASKNAME = {m:"早餐磨耳朵", x:"抄写默写", e:"睡前训练"};
 function startTask(kind, day, opt){
-  quiet(); FOCUS={kind}; document.body.classList.add("focus"); document.body.classList.remove("tab-today"); document.body.classList.add("soft");
+  quiet(); FOCUS={kind, day:day||(kind==="x"?DS.cur:API.lb.slot(kind).day), opt:opt||""}; document.body.classList.add("focus"); document.body.classList.remove("tab-today"); document.body.classList.add("soft");
   if (kind==="x"){ frameOn("dx"); if (opt==="view"){ DXV_DAY=day; dxView("day"); } else dxStart(day); $("#ftitle").textContent = `抄写默写 · Day ${day||DS.cur}`; }
   else { frameOn("lb"); API.lb.start(kind, day); const dd=day||API.lb.slot(kind).day; $("#ftitle").textContent = `${TASKNAME[kind]} · Day ${dd} · 第 ${API.lb.epOf(dd)} 集`; }
 }
 function endFocus(go){ if (!FOCUS) return; FOCUS=null; document.body.classList.remove("focus"); quiet(); if (go!==false){ TAB=""; setTab("today"); } }
 $("#fx").onclick=()=>{ const k=FOCUS&&FOCUS.kind; endFocus(); if (k==="m"||k==="e") toast("已暂停，做到哪一步都记着"); };
-window.LBDone = kind=>{ endFocus(); };          // 听力营打卡成功后回到今日
+window.LBDone = kind=>{ endFocus(); };
+// “恢复声音”：记住现在在哪，整页重新载入（iPad 退出“通话”音量最可靠的办法），载入后回到原处
+window.LBSoundReset = ()=>{
+  try{ sessionStorage.setItem("shell_resume", JSON.stringify({tab:TAB, lib:LIBV&&LIBV.id, prog:PROGV, focus:FOCUS})); }catch(e){}
+  location.reload();
+};
+function resumeAfterReset(){
+  let st=null; try{ st=JSON.parse(sessionStorage.getItem("shell_resume")||"null"); sessionStorage.removeItem("shell_resume"); }catch(e){}
+  if (!st) return;
+  if (st.focus) startTask(st.focus.kind, st.focus.day, st.focus.opt||undefined);
+  else if (st.tab==="lib"){ TAB=""; setTab("lib"); if (st.lib) openLib(st.lib); }
+  else if (st.tab==="prog"){ PROGV=st.prog||"lb"; TAB=""; setTab("prog"); }
+  toast("声音已恢复，点播放接着来");
+}          // 听力营打卡成功后回到今日
 window.onDxDone = ()=>{ celebrate("抄写默写完成了", `Day ${DS.cur} 的默写和抄写都做完了。`, ()=>endFocus()); };
 window.LBPickDay = (d, from)=>{               // 进度里点某一天：补练或重做
   const r=(API.lb.get().rec||{})[d]||{}, upto=Math.max(API.lb.pick("m"), API.lb.pick("e"));
@@ -864,7 +877,7 @@ requestAnimationFrame(()=>placePill($("#tabpill"), $(".tab.on"), false));
 addEventListener("resize", ()=>{ placePill($("#tabpill"), $(".tab.on"), false); placePill($("#subpill"), $("#sub button.on"), false); });
 mount("lb").then(()=>{ BOOTED=true;
   if (!API.lb) return stuck("听力营没有启动");
-  renderToday(); syncSub(); });
+  renderToday(); syncSub(); resumeAfterReset(); });
 setTimeout(()=>{ if (!BOOTED && $("#loading")) stuck("加载时间太长了"); }, 25000);
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible"){ if (TAB==="today") renderToday(); else paintBg(); } });
 </script>
