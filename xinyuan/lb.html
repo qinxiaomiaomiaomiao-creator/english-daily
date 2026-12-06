@@ -359,6 +359,39 @@ table.t th{color:var(--ink)}
 .e .emo,.emo{width:1em;height:1em;display:inline-block;vertical-align:middle;object-fit:contain;-webkit-user-drag:none}
 .wc .e,.qopt .e{height:1.1em}
 
+/* 磨耳朵进度条：分段显示每一段，拖动或点一下换位置 */
+.seek{position:relative;height:36px;margin:14px 4px 0;touch-action:none;cursor:pointer;outline:none}
+.seek .seg{position:absolute;left:0;right:0;top:13px;height:10px;display:flex;gap:2px;border-radius:5px;overflow:hidden}
+.seek .seg i{display:block;min-width:2px;background:rgba(29,29,31,.14)}
+.seek .seg i.t-story{background:rgba(255,149,0,.38)}.seek .seg i.t-words,.seek .seg i.t-ext{background:rgba(88,86,214,.32)}.seek .seg i.t-pats{background:rgba(14,143,163,.34)}.seek .seg i.t-kd{background:rgba(0,122,255,.32)}
+.seek .knob{position:absolute;top:6px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.08);transition:transform .15s ease-out}
+.seek.drag .knob{transform:scale(1.25)}
+.seek .tip{position:absolute;bottom:38px;transform:translateX(-50%);white-space:nowrap;padding:6px 12px;border-radius:999px;background:rgba(29,29,31,.85);color:#fff;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .15s}
+.seek.drag .tip{opacity:1}
+.seek:focus-visible .knob{box-shadow:0 0 0 3px var(--blue)}
+.seekl{display:flex;justify-content:space-between;margin:2px 6px 0;font-size:13px;color:var(--mut)}
+
+/* 磨耳朵：字幕和控制区都放在玻璃卡片上，白天晚上都看得清；整屏放得下，不用往下滚 */
+.show .stage{width:min(100%, calc((100dvh - 540px) * 1.6))}
+.show .sub{min-height:0;margin:12px auto 0;max-width:1100px;padding:12px 20px;border-radius:24px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:var(--mat);backdrop-filter:var(--mat);border:1px solid var(--edge)}
+.show .sub{height:150px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.show .sub .en{font-size:34px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.show .sub .cn{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pctl{margin:12px auto 0;max-width:1100px;padding:6px 22px 14px;border-radius:26px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:var(--mat);backdrop-filter:var(--mat);border:1px solid var(--edge);box-shadow:0 10px 30px rgba(20,30,60,.12)}
+.prow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;margin-top:2px}
+.pl,.pr{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pr{text-align:right}
+.pl b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl small,.pr small{font-size:13px;color:var(--mut)}
+.pr span{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc{display:flex;gap:10px}.pc span{display:flex;gap:10px}
+.pc .btn{min-height:50px;padding:0 20px}
+.pc .bigplay{min-height:56px;padding:0 34px;font-size:20px}
+
+.seek .fill{position:absolute;left:0;top:13px;height:10px;border-radius:5px 0 0 5px;background:rgba(29,29,31,.55);mix-blend-mode:multiply;pointer-events:none}
+.pc .btn{white-space:nowrap;flex-direction:row;display:inline-flex;align-items:center;gap:6px}
+.sbar{background:rgba(255,255,255,.78);-webkit-backdrop-filter:var(--mat);backdrop-filter:var(--mat);border:1px solid var(--edge);border-radius:24px;padding:10px 16px 12px}
+.sbar{margin-bottom:14px}
+
 </style>
 <style>header,#rot{display:none!important}main{padding-top:90px!important}</style><style>.uic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-0.16em;margin:0 .08em}.uic svg{width:100%;height:100%;display:block}</style><script>// 界面上的表情符号统一换成线条图标（Phosphor，MIT）：把文字里的这些符号就地换成 SVG，内容里的单词图不受影响
 (function(){
@@ -1649,12 +1682,25 @@ function showItems(e){
   if (!sis2) add("story", ss(n));
   return out;
 }
+// 每一段大约多长（秒）：故事按真实长度，单词、句型、考点按条数估
+function itemDur(it){
+  if (it.type==="story"){ try{ return Math.max(20, storyEnd(it.e) - K(it.e.ep,"title")[0]); }catch(e){ return 90; } }
+  if (it.type==="kd") return (it.k.ex.length + it.k.pairs.length) * 7;
+  const n = it.type==="ext" ? (it.e.ext||[]).length : it.type==="words" ? it.e.words.length : it.e.pats.length;
+  return Math.max(10, n * (it.type==="pats" ? 7 : 5));
+}
 function stepShow(body, e, done){
   const items = showItems(e);
   const label = it => it.type==="story" ? (it.e.ep>100?`新故事《${it.e.title}》`:`故事《${it.e.title}》`) : it.type==="words" ? `第 ${it.e.ep} 集单词` : it.type==="ext" ? `第 ${it.e.base} 集拓展词` : it.type==="kd" ? `考点：${it.k.t}` : `第 ${it.e.ep} 集句型`;
   body.innerHTML = `<div class="show">` + stageHTML() + `<div class="sub" id="sub"><div class="who"></div><div class="en">吃早饭的时候听，不用操作，点一下就开始 🍳</div><div class="cn">会自动循环播放到满 40 分钟，然后自动打卡</div></div>
-    <div class="ctrl" id="sc1"><button class="btn bigplay" id="go">▶ 开始播放</button></div>
-    <div class="now" style="margin-top:4px"><span>正在播放：<b id="nowp">—</b></span><span id="sc2" style="display:none"><button class="btn ghost" id="pause">⏸ 暂停</button> <button class="btn ghost" id="resume">▶ 继续</button></span><span>接下来：<span id="nextp">${label(items[0])}</span></span></div></div>`;
+    <div class="pctl">
+      <div class="seek" id="seek" role="slider" aria-label="播放进度，拖动换位置" tabindex="0"><div class="seg">${items.map((it,i)=>`<i class="t-${it.type}" style="flex:${itemDur(it)}"></i>`).join("")}</div><div class="fill" id="seekfill"></div><b class="knob" id="knob"></b><span class="tip" id="seektip"></span></div>
+      <div class="prow">
+        <div class="pl"><b id="nowp">还没开始</b><small id="seekn">第 1 / ${items.length} 段 · 拖动进度条可以换位置</small></div>
+        <div class="pc"><span id="sc1"><button class="btn bigplay" id="go">▶ 开始播放</button></span><span id="sc2" style="display:none"><button class="btn ghost" id="replay" aria-label="重播这一段">↻ 重播</button><button class="btn ghost" id="pause">⏸ 暂停</button><button class="btn ghost" id="resume">▶ 继续</button></span></div>
+        <div class="pr"><small>接下来</small><span id="nextp">${label(items[0])}</span></div>
+      </div>
+    </div></div>`;
   const box = $("#stage"); drawStage(box, e, 0, null);
   let run=0, onT=null, wl=null, paused=false;
   const hold = async()=>{ while(paused && body.isConnected) await sleep(300); };
@@ -1664,9 +1710,30 @@ function stepShow(body, e, done){
   const card = (html, cls)=>{ let c=box.querySelector(".wcard"); if(!c){ c=document.createElement("div"); box.appendChild(c); } c.className="wcard "+(cls||""); c.innerHTML=html; requestAnimationFrame(()=>c.classList.add("on")); };
   const uncard = ()=>{ const c=box.querySelector(".wcard"); if(c){ c.classList.remove("on"); setTimeout(()=>c.remove(),350); } };
   const alive = my => my===run && document.getElementById("sub");
-  const playItem = async (n, my)=>{
+  // 现在播到哪：第几段 + 这一段里的进度（0–1），进度条用
+  const durs = items.map(itemDur), TOT = durs.reduce((a,b)=>a+b,0), cum = durs.map((d,i)=>durs.slice(0,i).reduce((a,b)=>a+b,0));
+  let curN = SES && SES.pos ? SES.pos % items.length : 0, curF = 0, storyA = 0, storyB = 1, listQ = 0, listN = 1, dragging = false;
+  const posNow = ()=>{ const it=items[curN];
+    if (it && it.type==="story"){ if (curAudioEp===it.e.ep && A.currentTime>=storyA-1) curF = Math.min(1, Math.max(0, (A.currentTime-storyA)/(storyB-storyA))); }
+    else if (it) curF = Math.min(1, listQ/Math.max(1,listN));
+    return (cum[curN] + curF*durs[curN]) / TOT; };
+  const at = x=>{ const t=Math.max(0,Math.min(0.9999,x))*TOT; let n=0; while(n<items.length-1 && cum[n+1]<=t) n++; return [n, (t-cum[n])/durs[n]]; };
+  const knob = $("#knob"), seek = $("#seek"), tip = $("#seektip");
+  const fill = $("#seekfill"); const paint = x=>{ knob.style.left = (x*100)+"%"; fill.style.width = (x*100)+"%"; };
+  const tick = ()=>{ if(!seek.isConnected) return; if(!dragging){ paint(posNow()); if(run) tx("#seekn", `第 ${curN+1} / ${items.length} 段 · 拖动进度条可以换位置`); } requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  const fracOf = ev=>{ const r=seek.getBoundingClientRect(); return (ev.clientX - r.left) / r.width; };
+  const move = ev=>{ if(!dragging) return; const x=Math.max(0,Math.min(1,fracOf(ev))); paint(x); const [n]=at(x); tip.textContent=label(items[n]); tip.style.left=(x*100)+"%"; };
+  seek.addEventListener("pointerdown", ev=>{ dragging=true; try{ seek.setPointerCapture(ev.pointerId); }catch(e){} seek.classList.add("drag"); move(ev); });
+  seek.addEventListener("pointermove", move);
+  seek.addEventListener("pointerup", ev=>{ if(!dragging) return; dragging=false; seek.classList.remove("drag"); const [n,f]=at(Math.max(0,Math.min(1,fracOf(ev)))); jump(n, f); });
+  seek.addEventListener("pointercancel", ()=>{ dragging=false; seek.classList.remove("drag"); });
+  seek.addEventListener("keydown", ev=>{ if(ev.key==="ArrowRight") jump(Math.min(items.length-1,curN+1),0); if(ev.key==="ArrowLeft") jump(Math.max(0,curN-1),0); });
+  // 换到第 n 段的 f 处开始放（还没开始的话就直接开始）
+  const jump = (n, f)=>{ run++; stopAudio(); detach(); lock(); paused=false; SES.active=true; $("#sc1").style.display="none"; $("#sc2").style.display=""; curN=n; curF=f; playItem(n, run, f); };
+  const playItem = async (n, my, f0)=>{
     if (!alive(my)) return;
-    detach(); const it = items[n % items.length];
+    detach(); const it = items[n % items.length]; curN = n % items.length; curF = 0; listQ = 0; f0 = f0 || 0;
     if (SES && !SES.fin){ SES.pos = n % items.length; sesSave(); }
     tx("#nowp", label(it)); tx("#nextp", label(items[(n+1) % items.length]));
     let ok = true;
@@ -1675,11 +1742,13 @@ function stepShow(body, e, done){
       drawStage(box, it.e, 0, null); tx("#sub .who", ""); tx("#sub .en", it.e.title); tx("#sub .cn", it.e.cn||"");
       onT = ()=>{ if(!document.getElementById("sub")){ detach(); return; } const t=A.currentTime; let k=-1; for(let q=0;q<L.length;q++){ if(t>=L[q].start-0.05) k=q; else break; } if(k>=0&&k!==cl){ cl=k; drawStage(box,it.e,L[k].i,L[k].spk); tx("#sub .who", NAMES[L[k].spk]); tx("#sub .en", L[k].txt); tx("#sub .cn", it.e.scenes[L[k].i].cn); } };
       A.addEventListener("timeupdate", onT);
-      ok = await playRange(it.e.ep, K(it.e.ep,"title")[0], storyEnd(it.e));
+      storyA = K(it.e.ep,"title")[0]; storyB = storyEnd(it.e);
+      ok = await playRange(it.e.ep, storyA + f0*(storyB-storyA), storyB);
     } else if (it.type==="kd"){
       const k = it.k; drawStage(box, EPS[Math.min(k.ep, e.ep)-1], 0, null);
       const steps = k.ex.map(([en,cn])=>({en, cn, mark:"例句"})).concat(k.pairs.map(p=>({en:p[0], cn:p[2], bad:p[1], mark:"对 / 错"})));
-      for (let q=0; q<steps.length; q++){ const x=steps[q]; await hold(); if(!alive(my)) return;
+      listN = steps.length;
+      for (let q=Math.min(steps.length-1, Math.floor(f0*steps.length)); q<steps.length; q++){ const x=steps[q]; listQ=q; await hold(); if(!alive(my)) return;
         card(`<span class="k">考点 ${k.n} · ${esc(k.t)}</span><div class="w pop" style="font-size:44px">✓ ${esc(x.en)}</div>${x.bad?`<div class="c" style="text-decoration:line-through;color:#c0392b">✗ ${esc(x.bad)}</div>`:""}<div class="c">${esc(x.cn)}</div>${q===0?`<div class="c" style="font-size:18px;max-width:900px">${esc(k.tip)}</div>`:""}`, "pat");
         tx("#sub .who", "考点"); tx("#sub .en", x.en); tx("#sub .cn", k.t);
         ok = await playT(x.en); if(!ok || !alive(my)) return; await sleep(800); await hold();
@@ -1689,7 +1758,8 @@ function stepShow(body, e, done){
       const x = it.e, isW = it.type==="words" || it.type==="ext";
       const list = it.type==="ext" ? x.ext.map((w,k)=>["x"+k, w[0], w[1], w[2]]) : isW ? x.words.map((w,k)=>["w"+k, w[0], w[1], w[2]]) : x.pats.map((p,k)=>["p"+k, p[0], p[1], "💬"]);
       drawStage(box, x, 0, null);
-      for (let q=0; q<list.length; q++){ const [k,en,cn,em]=list[q]; await hold(); if(!alive(my)) return;
+      listN = list.length;
+      for (let q=Math.min(list.length-1, Math.floor(f0*list.length)); q<list.length; q++){ const [k,en,cn,em]=list[q]; listQ=q; await hold(); if(!alive(my)) return;
         card(`<span class="k">${it.type==="ext"?"拓展词":isW?"单词":"句型"} ${q+1} / ${list.length}</span><div class="e pop">${EI(em)}</div><div class="w pop">${esc(en)}</div><div class="c">${cn}</div>`, isW?"":"pat");
         tx("#sub .who", isW?"单词":"句型"); tx("#sub .en", en); tx("#sub .cn", cn);
         ok = await playKey(x.ep, k); if(!ok || !alive(my)) return; await sleep(700); await hold();
@@ -1703,9 +1773,10 @@ function stepShow(body, e, done){
   };
   const from = SES && SES.pos ? SES.pos % items.length : 0;
   if (from){ tx("#sub .en", "上次听到：" + label(items[from])); tx("#sub .cn", "点一下接着往下听，已经听的时间都记着"); tx("#nextp", label(items[from])); tx("#go", "▶ 接着播放"); }
-  $("#go").onclick = ()=>{ run++; lock(); paused=false; SES.active=true; $("#sc1").style.display="none"; $("#sc2").style.display=""; playItem(from, run); };
+  $("#go").onclick = ()=>jump(from, 0);
   $("#pause").onclick = ()=>{ paused=true; SES.active=false; pauseAudio(); };
   $("#resume").onclick = ()=>{ paused=false; SES.active=true; resumeAudio(); };
+  $("#replay").onclick = ()=>jump(curN, 0);
 }
 // 8. 磨耳朵
 function stepLoop(body, e, done){
