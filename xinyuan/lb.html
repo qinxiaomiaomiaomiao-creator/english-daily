@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Lily & Ben 英语听力营 · 90 天打卡</title>
+<title>Lily 和 Ben 英语听力营</title>
 <style>
 @font-face{font-family:'Andika';src:url(../assets/andika.e4fe2ae5f9.woff2) format('woff2');font-display:swap}
 :root{--ac:#e07a2f;--ac2:#2a9d8f;--soft:#fff3e6;--ink:#2b2d42;--mut:#7a8088;--bg:#fffaf3;--ok:#2e9b5f;--bad:#d1495b;--night:#3d4a8c}
@@ -391,6 +391,43 @@ table.t th{color:var(--ink)}
 .pc .btn{white-space:nowrap;flex-direction:row;display:inline-flex;align-items:center;gap:6px}
 .sbar{background:rgba(255,255,255,.78);-webkit-backdrop-filter:var(--mat);backdrop-filter:var(--mat);border:1px solid var(--edge);border-radius:24px;padding:10px 16px 12px}
 .sbar{margin-bottom:14px}
+
+/* ===== gemini-frontend-design 整理：三档字号（15 / 17 / 21），英文学习内容和大标题除外 ===== */
+:root{--t-sm:15px;--t-body:17px;--t-head:21px}
+body{font-size:var(--t-body)}
+.tip,small,.seekl,#seekn,.pl small,.pr small,.ln .who,.gst,.wc .cn,.cell .tip,.kb .tip,.legend{font-size:var(--t-sm)!important}
+.btn{font-size:var(--t-body)!important}
+.btn.bigplay{font-size:var(--t-head)!important}
+.btn.sm{font-size:var(--t-sm)!important}
+.step{font-size:var(--t-sm)}
+.ktip,.krule,.stimer,.pl b,.pr span,p{font-size:var(--t-body)}
+.card h2,.card h3,.wrap h2,.wrap h3,h3,.kh b,.dxh2{font-size:var(--t-head)}
+.stimer b#ptime{font-size:28px}
+.cell b{font-size:var(--t-body)}
+.show .sub .cn{font-size:var(--t-body)}
+/* 去掉装饰性的小胶囊：考点编号、阶段、等级改成普通文字 */
+.chip{background:none!important;padding:0!important;border-radius:0!important;font-size:var(--t-sm)!important;font-weight:700;color:var(--ac)}
+.chip.l1{color:#1E8E3E}.chip.l2{color:#0E6FC2}.chip.l3{color:#7A4FD0}
+/* 日历：格子不再是一个个带边框的小卡片，用底色区分 */
+.cell{box-shadow:none!important;background:rgba(255,255,255,.55)}
+.cell.cur{background:#fff;box-shadow:inset 0 0 0 2.5px var(--blue)!important}
+.cell.full{background:rgba(52,199,89,.18)}
+.stats{gap:0!important;border-radius:28px;overflow:hidden;background:rgba(255,255,255,.8);-webkit-backdrop-filter:var(--mat);backdrop-filter:var(--mat);border:1px solid var(--edge)}
+.stats div{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.stats div+div{border-left:1px solid var(--line)!important}
+.wc{transition:transform .14s cubic-bezier(.22,1,.36,1),box-shadow .2s cubic-bezier(.22,1,.36,1),background-color .2s ease-out!important}
+/* gfd 收尾：剩余越级字号 */
+.kb{font-size:var(--t-body)!important} .kb b{font-size:var(--t-body)!important}
+.card .row b[style*="22px"]{font-size:var(--t-head)!important}
+.kq .tip[style*="18px"],.gw .tip[style*="18px"]{font-size:var(--t-body)!important}
+.rcol h4{font-size:var(--t-body)!important;font-weight:800}
+.yourturn{font-size:var(--t-head)!important}
+.roles button,nav button{font-size:var(--t-body)!important}
+.wcard .k{font-size:var(--t-body)!important}
+.stage .badge{font-size:var(--t-sm)!important}
+.cell{font-size:var(--t-sm)!important}
+.stats span{font-size:var(--t-sm)!important}
+.fb .lab{font-size:var(--t-sm)!important}
 
 </style>
 <style>header,#rot{display:none!important}main{padding-top:90px!important}</style><style>.uic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-0.16em;margin:0 .08em}.uic svg{width:100%;height:100%;display:block}</style><script>// 界面上的表情符号统一换成线条图标（Phosphor，MIT）：把文字里的这些符号就地换成 SVG，内容里的单词图不受影响
@@ -820,11 +857,11 @@ function speakTurn(text, replay, opt){
       panel.innerHTML=`<div class="fb ${pass?"pass":"fail"}">
         <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?"on":""}" style="animation-delay:${i*0.12}s">★</span>`).join("")}</div>
         <div class="fbt"><div class="say">${say}</div><div class="lab">${label} ${pct}%</div></div>
-        <div class="fbb">${lastBlob?B("t-me","ghost","▶ 听我读的"):""}${mode==="mic"&&ASR?B("t-asr","ghost","🎤 重新打开识别"):""}${pass?B("t-next","next","下一句 →"):B("t-hear","ghost","🔊 原句")+B("t-again","","🎤 再读一次")+(tries>=3?B("t-next","ghost","这句先过 →"):"")}</div></div>`;
+        <div class="fbb">${lastBlob?B("t-me","ghost","▶ 听我读的"):""}${mode==="mic"&&ASR?B("t-asr","ghost","🎤 重新打开识别"):""}${pass?B("t-next","next","下一句"):B("t-hear","ghost","🔊 原句")+B("t-again","","🎤 再读一次")+(tries>=3?B("t-next","ghost","这句先过"):"")}</div></div>`;
       bind();
       if(pass) later(()=>finish({score:best, pass:true, tries, mode}), 1600);
     }
-    function manual(){ mode="manual"; sessPlay(); panel.innerHTML=`<span class="st mic">🗣 大声跟读</span>${B("t-hear","ghost","🔊 再听一遍")}${ASR?B("t-asr","ghost","🎤 重新打开识别"):""}${B("t-next","next","读完了，下一句 →")}`; bind(); }
+    function manual(){ mode="manual"; sessPlay(); panel.innerHTML=`<span class="st mic">🗣 大声跟读</span>${B("t-hear","ghost","🔊 再听一遍")}${ASR?B("t-asr","ghost","🎤 重新打开识别"):""}${B("t-next","next","读完了，下一句")}`; bind(); }
     function listening(extra){ panel.innerHTML=`<div class="lis"><span class="micdot">🎤</span><span class="st mic">轮到你读了</span><span class="meter"><i id="t-lv"></i></span>${extra||""}</div>`; }
     // 方式一：语音识别
     function viaASR(){
@@ -875,7 +912,7 @@ function speakTurn(text, replay, opt){
     async function viaMic(){
       mode="mic"; tries++; listening(); paint(new Set(), false); sessRec();
       const r=await recordOnce(Math.max(5000, refSec*2500+3000), lv=>{ const el=q("t-lv"); if(el) el.style.width=Math.round(lv*100)+"%"; }, ()=>over);
-      micRelease(); if(over) return; lastBlob=r.blob; if(opt.hide && subEn) subEn.textContent=text; result(completeness(r, text, refSec), `完整度（只看读全没有）· 没用上语音识别：${ASR_WHY||"原因见说明页"}`);
+      micRelease(); if(over) return; lastBlob=r.blob; if(opt.hide && subEn) subEn.textContent=text; result(completeness(r, text, refSec), `完整度（只看读全没有）：没用上语音识别：${ASR_WHY||"原因见说明页"}`);
     }
     async function listen(){
       if(over) return; clean();
@@ -901,7 +938,7 @@ const rec = d => (ST.rec[d] = ST.rec[d] || {m:0,e:0,md:false,ed:false});
 function dayInfo(d){
   const ep = EPS[Math.ceil(d/2)-1]; const part = d%2 ? "A" : "B";
   const lv = d<=30 ? 1 : d<=60 ? 2 : 3;
-  const lvName = ["", "第一阶段 · 小学 3–4 年级", "第二阶段 · 小学 5–6 年级", "第三阶段 · 初一–初二"][lv];
+  const lvName = ["", "第一阶段：小学三四年级", "第二阶段：小学五六年级", "第三阶段：初一到初二"][lv];
   return {d, ep, part, lv, lvName};
 }
 const STEP_NAMES = {show:"早餐磨耳朵（自动播放）", words:"今日新词", blind:"看图听故事", text:"字幕精听", echo:"逐句跟读", pats:"句型跟读", gram:"句型练习", quiz:"听力小测", role:"角色扮演", game:"听音选词", loop:"磨耳朵", kd:"语法考点", kdt:"考点小测"};
@@ -1055,7 +1092,7 @@ $("#sfix").onclick=ev=>soundFix(ev.currentTarget);
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ if(SES && !SES.fin && !confirmLeave()) return; SES=null; go(b.dataset.v); });
 function confirmLeave(){ return true; }
 function go(v){ stopAudio(); VIEW=v; document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v)); ({home:vHome, cal:vCal, role:vRole, lib:vLib, words:vWords, gram:vGram, kd:vKd, guide:vGuide})[v](); hstat(); window.scrollTo(0,0); }
-function hstat(){ $("#hstat").textContent = `· 🔥 连续 ${streak()} 天 · 已打卡 ${doneCount()} / 180 次`; }
+function hstat(){ $("#hstat").textContent = `🔥 连续 ${streak()} 天，已打卡 ${doneCount()} / 180 次`; }
 
 // ---------- 首页 ----------
 function vHome(){
@@ -1066,11 +1103,11 @@ function vHome(){
     <div class="cover" id="cover"></div>
     <div>
       <div class="row"><span class="chip l${I.lv}">${I.lvName}</span><span class="chip">${I.part==="A"?"新故事日":"复习强化日"}</span></div>
-      <div class="tip" style="margin-top:10px">Day ${d} / 90 · 第 ${e.ep} 集 · ${e.topic}</div>
+      <div class="tip" style="margin-top:10px">第 ${d} 天（共 90 天），第 ${e.ep} 集，${e.topic}</div>
       <h2 class="en">${esc(e.title)}</h2><div class="tip">${e.cn}</div>
-      <button class="sesbtn m" id="bm"><span class="ic">☀️</span><span><b>早餐磨耳朵 40 分钟</b>${plan(d,"m").map(s=>STEP_NAMES[s]).join(" · ")}</span><span class="st">${st("m")}</span></button>
+      <button class="sesbtn m" id="bm"><span class="ic">☀️</span><span><b>早餐磨耳朵 40 分钟</b>${plan(d,"m").map(s=>STEP_NAMES[s]).join("、")}</span><span class="st">${st("m")}</span></button>
       <button class="sesbtn r" id="br" style="background:linear-gradient(135deg,#34c3a0,#1f8f78);min-height:80px"><span class="ic">🎭</span><span><b>角色扮演</b>选角色和故事里的人对台词，两个人可以一起演（随时玩，不计入打卡）</span></button>
-      <button class="sesbtn e" id="be"><span class="ic">🌙</span><span><b>晚上训练 15–20 分钟</b>${plan(d,"e").map(s=>STEP_NAMES[s]).join(" · ")}</span><span class="st">${st("e")}</span></button>
+      <button class="sesbtn e" id="be"><span class="ic">🌙</span><span><b>晚上训练 15–20 分钟</b>${plan(d,"e").map(s=>STEP_NAMES[s]).join("、")}</span><span class="st">${st("e")}</span></button>
     </div>
   </div>
   <div class="stats"><div><b>${streak()}</b><span>连续打卡天数</span></div><div><b>${doneCount()}</b><span>已打卡次数 / 180</span></div><div><b>${EPS.slice(0,e.ep).reduce((a,x)=>a+x.words.length,0)}</b><span>已学单词</span></div><div><b>${e.ep} / 45</b><span>故事进度</span></div></div>
@@ -1092,8 +1129,8 @@ function vCal(){
 
 // ---------- 故事库 ----------
 function vLib(){
-  $("#main").innerHTML = [1,2,3].map(lv=>`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b>${dayInfo(lv*30).lvName}</b><span class="tip">点开可以自由听（不计入打卡）</span></div><div class="lib">${EPS.slice((lv-1)*15, lv*15).map(e=>`<button class="ep" data-e="${e.ep}"><div class="thumb" id="th${e.ep}"></div><div class="meta"><span class="tip">第 ${e.ep} 集 · Day ${e.ep*2-1}–${e.ep*2}</span><b class="en">${esc(e.title)}</b><span class="tip">${e.cn} · ${e.topic}</span></div></button>`).join("")}</div></div>`).join("")
-    + (SISL.length ? `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b>新故事（姊妹故事）</b><span class="tip">和每集同样的人物和句型，换个新场景，用上 6 个拓展词。早餐磨耳朵里也会播。</span></div><div class="lib">${SISL.map(x=>`<button class="ep" data-e="${x.ep}"><div class="thumb" id="ts${x.base}"></div><div class="meta"><span class="tip">第 ${x.base} 集 · 新故事</span><b class="en">${esc(x.title)}</b><span class="tip">${x.cn}</span></div></button>`).join("")}</div></div>` : "");
+  $("#main").innerHTML = [1,2,3].map(lv=>`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b>${dayInfo(lv*30).lvName}</b><span class="tip">点开可以自由听（不计入打卡）</span></div><div class="lib">${EPS.slice((lv-1)*15, lv*15).map(e=>`<button class="ep" data-e="${e.ep}"><div class="thumb" id="th${e.ep}"></div><div class="meta"><span class="tip">第 ${e.ep} 集，Day ${e.ep*2-1}–${e.ep*2}</span><b class="en">${esc(e.title)}</b><span class="tip">${e.cn}，${e.topic}</span></div></button>`).join("")}</div></div>`).join("")
+    + (SISL.length ? `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b>新故事（姊妹故事）</b><span class="tip">和每集同样的人物和句型，换个新场景，用上 6 个拓展词。早餐磨耳朵里也会播。</span></div><div class="lib">${SISL.map(x=>`<button class="ep" data-e="${x.ep}"><div class="thumb" id="ts${x.base}"></div><div class="meta"><span class="tip">第 ${x.base} 集，新故事</span><b class="en">${esc(x.title)}</b><span class="tip">${x.cn}</span></div></button>`).join("")}</div></div>` : "");
   document.querySelectorAll('[id^="ts"]').forEach(t=>{ const x=SISM[+t.id.slice(2)]; if(x) t.innerHTML=`<div style="width:100%;height:100%">${ART.scene(x.scenes[0], null)}</div>`; });
   // 缩略图延迟绘制
   const io = ("IntersectionObserver" in window) ? new IntersectionObserver(es=>es.forEach(x=>{ if(x.isIntersecting){ const id=+x.target.id.slice(2); x.target.innerHTML=`<div style="width:100%;height:100%">${ART.scene(EPS[id-1].scenes[0], null)}</div>`; io.unobserve(x.target);} })) : null;
@@ -1105,7 +1142,7 @@ function freePlay(ep, mode){
   SES = null; stopAudio(); curScene = null;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===(mode==="role"?"role":"lib")));
   const M = [["text","📖 听故事"],["echo","🗣 逐句跟读"],["role","🎭 角色扮演"]];
-  $("#main").innerHTML = `<div class="row" style="margin-bottom:12px;justify-content:space-between"><div class="row"><button class="btn ghost" id="back">← 返回</button><b class="en" style="font-size:26px">${esc(e.title)}</b><span class="tip">${e.ep>100?`第 ${e.base} 集的新故事`:`第 ${e.ep} 集`} · ${e.cn}</span></div>
+  $("#main").innerHTML = `<div class="row" style="margin-bottom:12px;justify-content:space-between"><div class="row"><button class="btn ghost" id="back">‹ 返回</button><b class="en" style="font-size:26px">${esc(e.title)}</b><span class="tip">${e.ep>100?`第 ${e.base} 集的新故事`:`第 ${e.ep} 集`}，${e.cn}</span></div>
     <div class="row">${M.map(([k,t])=>`<button class="step ${k===mode?'on':''}" data-m="${k}" style="font-size:17px">${t}</button>`).join("")}</div></div><div id="body"></div>`;
   $("#back").onclick = ()=>go(mode==="role"?"role":"lib");
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>freePlay(ep, b.dataset.m));
@@ -1119,7 +1156,7 @@ function freePlay(ep, mode){
 function vRole(){
   const cur = dayInfo(ST.cur).ep.ep;
   $("#main").innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><div><b style="font-size:22px">🎭 角色扮演</b><div class="tip">选一集故事 → 选角色 → 轮到你的角色时声音停下，你来说台词。两个人可以各选一个角色一起演。</div></div><button class="btn teal" id="curr">演今天这集（第 ${cur} 集）</button></div></div>` +
-    [1,2,3].map(lv=>`<div class="card"><b>${dayInfo(lv*30).lvName}</b><div class="lib" style="margin-top:12px">${EPS.slice((lv-1)*15, lv*15).map(e=>`<button class="ep" data-e="${e.ep}"><div class="thumb" id="rt${e.ep}"></div><div class="meta"><span class="tip">第 ${e.ep} 集${e.ep===cur?' · 今天':''}</span><b class="en">${esc(e.title)}</b><span class="tip">${e.cn}</span></div></button>`).join("")}</div></div>`).join("");
+    [1,2,3].map(lv=>`<div class="card"><b>${dayInfo(lv*30).lvName}</b><div class="lib" style="margin-top:12px">${EPS.slice((lv-1)*15, lv*15).map(e=>`<button class="ep" data-e="${e.ep}"><div class="thumb" id="rt${e.ep}"></div><div class="meta"><span class="tip">第 ${e.ep} 集${e.ep===cur?'，今天':''}</span><b class="en">${esc(e.title)}</b><span class="tip">${e.cn}</span></div></button>`).join("")}</div></div>`).join("");
   $("#curr").onclick = ()=>freePlay(cur, "role");
   lazyThumbs("rt");
   document.querySelectorAll(".ep").forEach(b=>b.onclick=()=>freePlay(+b.dataset.e, "role"));
@@ -1219,8 +1256,8 @@ function kdReviewed(x, ok){ const v=kstore()[x.k.id]; if(v){ if(x.iv) v.rv=[...n
 // 一道考点题。cb(ok) 在孩子点“下一题”或自动继续后调用
 function kdQ(host, k, qi, cb, opts){
   opts=opts||{}; const q=k.qs[qi]; let answered=false;
-  const head = `<div class="tip">${opts.head||""}<span class="chip kdc">考点 ${k.n} · ${esc(k.t)}</span></div>`;
-  const fb = (ok, extra)=>{ const f=host.querySelector(".kfb"); f.innerHTML = (ok?`<b class="okc">✓ 对了！</b>`:`<b class="badc">✗ 再看看</b>`) + (q.why?`<div class="tip">💡 ${esc(q.why)}</div>`:"") + (extra||"") + `<div class="ctrl"><button class="btn" id="knext">下一题 →</button></div>`;
+  const head = `<div class="tip">${opts.head||""}<span class="chip kdc">考点 ${k.n}：${esc(k.t)}</span></div>`;
+  const fb = (ok, extra)=>{ const f=host.querySelector(".kfb"); f.innerHTML = (ok?`<b class="okc">✓ 对了！</b>`:`<b class="badc">✗ 再看看</b>`) + (q.why?`<div class="tip">💡 ${esc(q.why)}</div>`:"") + (extra||"") + `<div class="ctrl"><button class="btn" id="knext">下一题</button></div>`;
     tone(ok); if(ok) addStars(1); host.querySelector("#knext").onclick=()=>cb(ok); };
   const say = t => t ? playT(t) : Promise.resolve();
   if (q.t==="c"){
@@ -1274,7 +1311,7 @@ function stepKd(body, e, done, opts){
   opts=opts||{}; const k=opts.k || kdToday(SES?SES.d:ST.cur); if(!k){ body.innerHTML=`<div class="card center tip">今天没有新的考点。</div>`; done(); return; }
   let run=0; const alive=my=>my===run && body.isConnected;
   const intro = async ()=>{ const my=++run;
-    body.innerHTML = `<div class="card">${kdCardHTML(k)}<div class="ctrl"><button class="btn ghost" id="kplay">🔊 再听一遍例句</button><button class="btn" id="kgo">开始练习（6 题）→</button></div></div>`;
+    body.innerHTML = `<div class="card">${kdCardHTML(k)}<div class="ctrl"><button class="btn ghost" id="kplay">🔊 再听一遍例句</button><button class="btn" id="kgo">开始练习（6 题）</button></div></div>`;
     bindKdCard(body); $("#kgo").onclick=()=>{ run++; stopAudio(); practice(); };
     const playAll = async m=>{ for(const [en] of k.ex){ if(!alive(m)) return; const b=body.querySelector(`.kexb[data-t="${CSS.escape(en)}"]`); if(b) b.classList.add("hot"); await playT(en); if(b) b.classList.remove("hot"); await sleep(500); } };
     $("#kplay").onclick=()=>{ const m=++run; playAll(m); };
@@ -1315,7 +1352,7 @@ function vKd(){
   const st = k => S[k.id] ? (S[k.id].weak ? `<span class="badc">要多练</span>` : `<span class="okc">${"★".repeat(S[k.id].sc>=6?3:S[k.id].sc>=5?2:1)}</span>`) : (k.ep<=cur ? `<span class="tip">待学</span>` : `<span class="tip">第 ${k.ep} 集学</span>`);
   $("#main").innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><div><b style="font-size:22px">考点本</b> <span class="tip">已学 ${Object.keys(S).filter(id=>KDM[id]).length} / ${KDS.length} 个语法考点。点开看讲解、做练习。</span></div>
       <button class="btn ${nb?"":"ghost"}" id="kbank" ${nb?"":"disabled"}>📕 错题本（${nb} 题）</button></div></div>
-    <div class="kbook">${KDS.map(k=>`<button class="kb ${S[k.id]?(S[k.id].weak?"weak":"ok"):""}" data-id="${k.id}"><div class="row" style="justify-content:space-between"><span class="chip kdc">考点 ${k.n} · 第 ${k.ep} 集</span>${st(k)}</div><b>${esc(k.t)}</b><span class="tip">${esc(k.tip)}</span></button>`).join("")}</div>`;
+    <div class="kbook">${KDS.map(k=>`<button class="kb ${S[k.id]?(S[k.id].weak?"weak":"ok"):""}" data-id="${k.id}"><div class="row" style="justify-content:space-between"><span class="chip kdc">考点 ${k.n}：第 ${k.ep} 集</span>${st(k)}</div><b>${esc(k.t)}</b><span class="tip">${esc(k.tip)}</span></button>`).join("")}</div>`;
   document.querySelectorAll(".kb").forEach(b=>b.onclick=()=>{ const k=KDM[b.dataset.id];
     $("#main").innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn ghost" id="back">← 考点本</button></div><div id="body"></div>`;
     $("#back").onclick=()=>go("kd"); stepKd($("#body"), null, ()=>{}, {k, free: !!S[k.id] || k.ep>cur}); });
@@ -1353,14 +1390,14 @@ function renderSes(){
   const I = dayInfo(SES.d), e = I.ep, m = SES.kind==="m";
   $("#main").innerHTML = `<div class="sbar ${m?'':'e'}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:16px">
       <div class="steps" style="margin:0;flex-wrap:nowrap;overflow-x:auto">${SES.steps.map((s,i)=>`<button class="step ${i===SES.i?'on':''} ${SES.done[i]?'done':''}" data-i="${i}">${i+1} ${STEP_NAMES[s]}</button>`).join("")}</div>
-      <div class="row" style="flex-wrap:nowrap"><div class="stimer">${m?"☀️":"🌙"} Day ${SES.d} <b id="ptime"></b></div><button class="btn ghost" id="next" style="white-space:nowrap">下一步 →</button></div></div>
+      <div class="row" style="flex-wrap:nowrap"><div class="stimer">${m?"☀️":"🌙"} Day ${SES.d} <b id="ptime"></b></div><button class="btn ghost" id="next" style="white-space:nowrap">下一步</button></div></div>
     <div class="prog" style="margin-top:10px"><i id="pbar"></i></div></div>
     <div id="body"></div>`;
   drawBar();
   document.querySelectorAll(".step").forEach(b=>b.onclick=()=>{ SES.i=+b.dataset.i; SES.active=false; sesSave(); renderSes(); });
   $("#next").onclick = ()=>nextStep();
   const s = SES.steps[SES.i]; const body = $("#body");
-  const done = ()=>{ SES.done[SES.i]=true; SES.active=false; sesSave(); const b=document.querySelector(`.step[data-i="${SES.i}"]`); if(b) b.classList.add("done"); const n=$("#next"); if(n){ n.className="btn"; n.textContent = SES.i<SES.steps.length-1 ? "完成！下一步 →" : "完成"; } drawBar(); };
+  const done = ()=>{ SES.done[SES.i]=true; SES.active=false; sesSave(); const b=document.querySelector(`.step[data-i="${SES.i}"]`); if(b) b.classList.add("done"); const n=$("#next"); if(n){ n.className="btn"; n.textContent = SES.i<SES.steps.length-1 ? "完成！下一步" : "完成"; } drawBar(); };
   if (SES.steps[SES.i]==="loop" || SES.steps[SES.i]==="show") $("#next").style.display="none";
   ({show:stepShow, words:stepWords, blind:stepBlind, text:stepText, echo:stepEcho, pats:stepPats, gram:stepGram, quiz:stepQuiz, role:stepRole, game:stepGame, loop:stepLoop, kd:stepKd, kdt:stepKdt})[s](body, e, done);
 }
@@ -1549,7 +1586,7 @@ function stepGram(body, e, done, opts){
       if (tfOk){ b.classList.add("ok"); tone(true); addStars(2); $("#gfb").innerHTML=`<b style="color:var(--ok)">✓ 对了！</b>`; }
       else { b.classList.add("bad"); W().querySelector(`.gopt[data-i="${ans}"]`).classList.add("ok"); tone(false); $("#gfb").innerHTML=`<b style="color:var(--bad)">绿色的才对，听一遍</b>`; }
       await playG(opts[ans]); if(!alive(my)) return;
-      $("#gfb").innerHTML += `<div class="ctrl"><button class="btn" id="gnext">下一步 →</button></div>`; $("#gnext").onclick=()=>{ run++; part3(); }; }); }
+      $("#gfb").innerHTML += `<div class="ctrl"><button class="btn" id="gnext">下一步</button></div>`; $("#gnext").onclick=()=>{ run++; part3(); }; }); }
   function part3(){ P=3; mark();
     const [em, cn, target] = g.say;
     sayItem(target, `<div class="tip">只看中文，用学过的句型说出整句话</div><div class="gpic"><span class="e">${EI(em)}</span><span>${esc(cn)}</span></div>
@@ -1588,7 +1625,7 @@ function vGram(){
   const learned=L.filter(x=>x.v).length, weak=L.filter(x=>x.v&&x.v.weak).length;
   const stage = ep => ep<=15?1:ep<=30?2:3;
   $("#main").innerHTML = `<div class="card"><b>句型本</b> <span class="tip">已学 ${learned} / ${L.length} 个句型${weak?`，${weak} 个还要多练（标红）`:""}。点句子听读音，点“练一练”再做一遍四步练习。</span></div>
-    ${[1,2,3].map(s=>`<h3 style="margin:18px 4px 8px">${["","第一阶段 · 小学 3–4 年级","第二阶段 · 小学 5–6 年级","第三阶段 · 初一–初二"][s]}</h3>
+    ${[1,2,3].map(s=>`<h3 style="margin:18px 4px 8px">${["","第一阶段：小学三四年级","第二阶段：小学五六年级","第三阶段：初一到初二"][s]}</h3>
     <div class="gbook">${L.filter(x=>stage(x.e.ep)===s).map(x=>`<div class="gb ${x.v?(x.v.weak?"weak":"ok"):""}">
       <div class="gbh"><span class="chip">第 ${x.e.ep} 集</span><span class="gst">${x.v?(x.v.weak?"要多练":"★".repeat(x.v.say>=0.95?3:x.v.say>=0.8?2:1)):"还没学"}</span></div>
       <div class="gskel en sm" data-t="${esc(x.g.s)}">${skelHTML(x.g.skel)}</div><div class="tip">${esc(x.g.tip)}</div>
@@ -1651,7 +1688,7 @@ function stepGame(body, e, done){
   const draw = ()=>{
     if (i>=qs.length){ body.innerHTML = `<div class="card center"><div style="font-size:64px">${right>=7?"🏆":"🌟"}</div><div class="big">${right} / ${qs.length}</div><div class="ctrl"><button class="btn ghost" id="again">再玩一次</button></div></div>`; done(); $("#again").onclick=()=>stepGame(body,e,()=>{}); return; }
     const q = qs[i]; const opts = shuffle([q, ...shuffle(pool.filter(p=>p.w[0]!==q.w[0])).slice(0,3)]);
-    body.innerHTML = `<div class="card center"><div class="tip">第 ${i+1} / ${qs.length} 个 · 听发音，选出正确的词</div><div class="ctrl"><button class="btn teal" id="hear">🔊 再听一遍</button></div>
+    body.innerHTML = `<div class="card center"><div class="tip">第 ${i+1} / ${qs.length} 个：听发音，选出正确的词</div><div class="ctrl"><button class="btn teal" id="hear">🔊 再听一遍</button></div>
       <div class="qopts g4">${opts.map((o,n)=>`<button class="qopt" data-n="${n}"><span class="e">${EI(o.w[2])}</span><span class="en">${esc(o.w[0])}</span><div class="tip">${o.w[1]}</div></button>`).join("")}</div></div>`;
     const hear = ()=>playKey(q.ep,"w"+q.k); $("#hear").onclick=hear; hear();
     let ans=false;
@@ -1696,7 +1733,7 @@ function stepShow(body, e, done){
     <div class="pctl">
       <div class="seek" id="seek" role="slider" aria-label="播放进度，拖动换位置" tabindex="0"><div class="seg">${items.map((it,i)=>`<i class="t-${it.type}" style="flex:${itemDur(it)}"></i>`).join("")}</div><div class="fill" id="seekfill"></div><b class="knob" id="knob"></b><span class="tip" id="seektip"></span></div>
       <div class="prow">
-        <div class="pl"><b id="nowp">还没开始</b><small id="seekn">第 1 / ${items.length} 段 · 拖动进度条可以换位置</small></div>
+        <div class="pl"><b id="nowp">还没开始</b><small id="seekn">第 1 / ${items.length} 段，拖动进度条可以换位置</small></div>
         <div class="pc"><span id="sc1"><button class="btn bigplay" id="go">▶ 开始播放</button></span><span id="sc2" style="display:none"><button class="btn ghost" id="replay" aria-label="重播这一段">↻ 重播</button><button class="btn ghost" id="pause">⏸ 暂停</button><button class="btn ghost" id="resume">▶ 继续</button></span></div>
         <div class="pr"><small>接下来</small><span id="nextp">${label(items[0])}</span></div>
       </div>
@@ -1720,7 +1757,7 @@ function stepShow(body, e, done){
   const at = x=>{ const t=Math.max(0,Math.min(0.9999,x))*TOT; let n=0; while(n<items.length-1 && cum[n+1]<=t) n++; return [n, (t-cum[n])/durs[n]]; };
   const knob = $("#knob"), seek = $("#seek"), tip = $("#seektip");
   const fill = $("#seekfill"); const paint = x=>{ knob.style.left = (x*100)+"%"; fill.style.width = (x*100)+"%"; };
-  const tick = ()=>{ if(!seek.isConnected) return; if(!dragging){ paint(posNow()); if(run) tx("#seekn", `第 ${curN+1} / ${items.length} 段 · 拖动进度条可以换位置`); } requestAnimationFrame(tick); };
+  const tick = ()=>{ if(!seek.isConnected) return; if(!dragging){ paint(posNow()); if(run) tx("#seekn", `第 ${curN+1} / ${items.length} 段，拖动进度条可以换位置`); } requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
   const fracOf = ev=>{ const r=seek.getBoundingClientRect(); return (ev.clientX - r.left) / r.width; };
   const move = ev=>{ if(!dragging) return; const x=Math.max(0,Math.min(1,fracOf(ev))); paint(x); const [n]=at(x); tip.textContent=label(items[n]); tip.style.left=(x*100)+"%"; };
@@ -1749,7 +1786,7 @@ function stepShow(body, e, done){
       const steps = k.ex.map(([en,cn])=>({en, cn, mark:"例句"})).concat(k.pairs.map(p=>({en:p[0], cn:p[2], bad:p[1], mark:"对 / 错"})));
       listN = steps.length;
       for (let q=Math.min(steps.length-1, Math.floor(f0*steps.length)); q<steps.length; q++){ const x=steps[q]; listQ=q; await hold(); if(!alive(my)) return;
-        card(`<span class="k">考点 ${k.n} · ${esc(k.t)}</span><div class="w pop" style="font-size:44px">✓ ${esc(x.en)}</div>${x.bad?`<div class="c" style="text-decoration:line-through;color:#c0392b">✗ ${esc(x.bad)}</div>`:""}<div class="c">${esc(x.cn)}</div>${q===0?`<div class="c" style="font-size:18px;max-width:900px">${esc(k.tip)}</div>`:""}`, "pat");
+        card(`<span class="k">考点 ${k.n}：${esc(k.t)}</span><div class="w pop" style="font-size:44px">✓ ${esc(x.en)}</div>${x.bad?`<div class="c" style="text-decoration:line-through;color:#c0392b">✗ ${esc(x.bad)}</div>`:""}<div class="c">${esc(x.cn)}</div>${q===0?`<div class="c" style="font-size:18px;max-width:900px">${esc(k.tip)}</div>`:""}`, "pat");
         tx("#sub .who", "考点"); tx("#sub .en", x.en); tx("#sub .cn", k.t);
         ok = await playT(x.en); if(!ok || !alive(my)) return; await sleep(800); await hold();
         if (!x.bad){ ok = await playT(x.en); if(!ok || !alive(my)) return; } await sleep(1000); }
@@ -1804,7 +1841,7 @@ function stepLoop(body, e, done){
     } else {
       const x = it.e, keys = [...x.words.map((w,k)=>["w"+k, w[0], w[1]]), ...x.pats.map((p,k)=>["p"+k, p[0], p[1]])];
       ok = true;
-      for (const [k, en, cn] of keys){ if (my!==run||!body.isConnected) return; tx("#sub .who", "单词 · 句型"); tx("#sub .en", en); tx("#sub .cn", cn); ok = await playKey(x.ep, k); if(!ok) return; await sleep(500); }
+      for (const [k, en, cn] of keys){ if (my!==run||!body.isConnected) return; tx("#sub .who", "单词和句型"); tx("#sub .en", en); tx("#sub .cn", cn); ok = await playKey(x.ep, k); if(!ok) return; await sleep(500); }
     }
     detach();
     if (!ok || my!==run) return;
