@@ -291,17 +291,7 @@ body.night #today .greet .skip{color:#8EC5FF}
 .task.fresh .act.ok{animation:okpop .7s var(--bounce) both}
 @keyframes okpop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
 .tcol .chip{width:100%}
-.tdy2 .kid{right:10px;bottom:-6px;width:min(400px,calc(100% - 680px),34vw);height:min(660px,calc(100dvh - 150px));pointer-events:auto;filter:none;animation:kidIn .7s var(--bounce) .15s both}
-.tdy2 .kid:after{display:none}
-.k3{position:relative;width:100%;height:100%}
-.k3 img{position:absolute;inset:auto 0 2% 0;width:100%;height:86%;object-fit:contain;object-position:bottom;transition:opacity .3s;max-height:none}
-.k3.k3on img{opacity:0}
-.kid .bub{position:absolute;left:50%;top:0;transform:translateX(-50%);width:max-content;max-width:min(330px,96%);padding:12px 20px;border-radius:24px;background:rgba(255,255,255,.95);color:#1D1D1F;box-shadow:0 12px 30px rgba(20,30,60,.16);text-align:center;opacity:0;transition:opacity .25s,translate .45s var(--spring);translate:0 12px;pointer-events:none;z-index:2}
-.kid .bub:after{content:"";position:absolute;left:50%;bottom:-8px;width:20px;height:20px;margin-left:-10px;background:inherit;border-radius:4px;transform:rotate(45deg);z-index:-1}
-.kid .bub.on{opacity:1;translate:0 0}
-.kid .bub b{display:block;font-family:Andika,-apple-system,sans-serif;font-size:23px;line-height:1.3;font-weight:700}
-.kid .bub span{font-size:16px;color:#6E6E73}
-.cel .k3c{width:250px;height:330px;margin:-30px auto 4px}
+.tdy2 .kid{right:30px;bottom:0;width:min(330px,28vw)}
 .setrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
 .setrow input[type=date]{font:inherit;font-size:18px;padding:10px 14px;border-radius:14px;border:1px solid rgba(60,60,67,.25);background:#fff;color:#1D1D1F;min-height:48px}
 body.night #today .tasks{background:var(--glass-dk);border-color:rgba(255,255,255,.2)}
@@ -645,44 +635,7 @@ let TAB = "today", seenDone = {};
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on"), 2600); }
 // 这个孩子是谁：按地址里的 xinyuan / youran 认；预览页没有孩子，就不显示形象
 const KID=(location.pathname.match(/\/(xinyuan|youran)\//)||[])[1]||"";
-const KIDIMG=("1"&&KID)?{xinyuan:["assets/avatar-xinyuan.webp?v=67e657f8","assets/kid-xinyuan.webp?v=67e657f8"], youran:["assets/avatar-youran.webp?v=67e657f8","assets/kid-youran.webp?v=67e657f8"]}[KID]:null;   // 两个孩子的形象图放好了才显示
-// ---------- 会动的 3D 形象（Blender 建模，kid3d.js 实时画出来）----------
-// 看手指、拖动转身、点头/肚子/手/脚/魔方各有反应；说的话都是故事里的原声（心远配 Ben，悠然配 Lily），嘴巴跟着声音动。
-// 画不出来（太旧的浏览器）就一直显示静态图。
-const K3F={"js": "kid3d.e559a7d540.js", "xinyuan": "kid3d-xinyuan.2990d3246f.glb", "youran": "kid3d-youran.74f9dc8ef3.glb"};
-const SAY_SRC="assets/kidsay.045a42ff33.mp3";
-// [开始秒, 长度, 英文, 中文, 动作, 点哪里/什么时候说, 每 0.05 秒的嘴巴大小]
-const SAY=({"xinyuan":[[0.0,1.329,"Yes! I'm very hungry!","嗯，我好饿呀！","belly","belly","009953487499736652442200000"],[3.458,1.824,"Some water, please. I'm thirsty!","我想喝水，我口渴了。","think","belly","0037799996018873236620486330221110000"],[5.682,1.364,"My cap! My new cap!","我的帽子！我的新帽子！","oops","head","0179429992999971498420000000"],[7.446,1.338,"It can talk! Cool!","它会说话！太酷了！","yay","cube","012089937997000169753110000"],[9.184,1.264,"Never! These are mine!","才不要！这些都是我的！","twist","cube","00798895995988986321100000"],[10.848,1.157,"Where are my shoes?","我的鞋子在哪儿？","think","leg","018999999327963211100000"],[12.405,1.538,"Come on, Coco! Let's run!","来呀，Coco，我们跑！","jump","leg","0059999149922995752526742110000"],[14.343,1.033,"Yes! It's in!","耶！进球了！","cheer","hand","008972393299753210000"],[15.776,1.338,"Basketball? Cool!","篮球？真酷！","yay","hand","028974671999711299864210000"],[17.514,0.942,"Me too!","我也是！","yay","any","0199944599984200000"],[18.856,1.224,"PE is the best!","体育课最棒了！","cheer","any","0057789961829953110000000"],[20.48,1.24,"Healthy is happy!","健康就是快乐！","jump","any","0099909999528992153210000"],[22.12,1.251,"I'm a pirate! Arr!","我是海盗！啊！","point","any","00595449999920167532100000"],[23.771,1.202,"That's fun, too!","那也很好玩！","clap","any","0188230999913598432100000"],[25.373,1.187,"And I won at chess!","我下国际象棋还赢了！","cheer","any","015999999224985212100000"],[26.96,1.661,"Now I have thirteen stickers!","现在我有十三张贴纸啦！","yay","any","0169999991099748734186154322100000"],[29.021,1.42,"OK, Mum. Good night!","好的，妈妈。晚安！","wave","n","01991299999975194675320210000"],[30.841,1.176,"Oh no! I'm late!","糟糕！我要迟到了！","oops","m","018999999998986312310000"],[32.417,0.868,"Saturday!","星期六！","jump","sat","001999999973100000"],[33.685,1.965,"Brrr! Too cold for me!","哇，我觉得太冷了！","shy","cold","0299999999999976215770268712254421100000"],[36.05,1.493,"Snow! Let's make a snowman!","下雪啦！我们堆雪人吧！","cheer","cold","001599999618735427775432110000"]],"youran":[[37.943,0.833,"Thank you!","谢谢！","shy","head","01199983894231000"],[39.176,1.276,"Me? Really?","我吗？真的吗？","shy","head","08999994100002599933110000"],[40.852,1.929,"Yummy! I love fruit salad!","真好吃！我最爱水果沙拉！","belly","belly","049999954200000799997114823354312110000"],[43.181,1.321,"Some juice, please.","请给我一点果汁。","think","belly","012999949762000464211110000"],[44.902,1.368,"I'm Chang'e from the moon!","我是月亮上的嫦娥！","spin","leg","0598623256520344345310000000"],[46.67,1.463,"Let's make a sandcastle!","我们来堆沙堡吧！","jump","leg","049933899373177760343221110000"],[48.533,1.432,"Let's paint a picture!","我们来画画吧！","point","hand","03999242159986118324332221110"],[50.365,1.992,"Yay! I listen very carefully.","耶！我听得很认真。","listen","hand","0499996200001999959957541105421211110000"],[52.757,1.207,"Wow! A rainbow!","哇！彩虹！","point","any","0899999635726699421000000"],[54.364,1.278,"I love my family!","我爱我的家！","yay","any","07997864174311345521110000"],[56.042,0.834,"Me too!","我也是！","yay","any","07999936573111000"],[57.276,1.475,"OK. I'll try.","好，我来试试。","go","any","059952597400009995679532210000"],[59.151,1.288,"Let's join, Ben!","我们一起参加吧，Ben！","go","any","05999052269998716532110000"],[60.839,1.441,"Let's paint the rainbow!","我们来画彩虹吧！","clap","any","05999062039707366999321110000"],[62.68,1.728,"Look! Red, green, gold!","快看！红的、绿的、金的！","point","any","04999702100089941299999385211130000"],[64.808,0.897,"Good night!","晚安！","wave","n","035999999741060000"],[66.105,1.453,"Good morning, Miss Wang!","早上好，王老师！","wave","m","029999999432007751564311100000"],[67.958,1.236,"It's seven o'clock!","七点了！","oops","m","0993445979961065311000000"],[69.594,1.836,"Weekends are always too short.","周末总是太短了。","think","sat","0499902999948677564313643434211010000"],[71.83,1.676,"Happy New Year, everyone!","大家新年快乐！","cheer","ny","0069819999939742100296996421110000"]]})[KID]||[];
-let K3P=null, K3=null, K3BOX=null;
-function k3Load(){ return K3P||(K3P=new Promise((ok,no)=>{ if(!KIDIMG) return no(new Error("no kid")); const s=document.createElement("script"); s.src="assets/"+K3F.js; s.onload=()=>window.Kid3D?ok():no(new Error("kid3d")); s.onerror=()=>no(new Error("kid3d load")); document.head.appendChild(s); })); }
-function k3Mount(box, opt){ return k3Load().then(()=>box.isConnected||opt.keep ? Kid3D.mount(box, Object.assign({kids:[KID], base:"assets/", files:K3F, onfail:()=>{ try{ box.classList.remove("k3on"); }catch(e){} }}, opt)) : null).catch(()=>null); }
-const SA=new Audio(); SA.preload="none"; let SAYING=null, sayT=0, sayN={};
-function sayMouth(){ if(!SAYING) return null; const t=SA.currentTime-SAYING[0]; if(t<0||SA.paused) return [0,0]; const e=SAYING[6], v=+(e[Math.floor(t*20)]||0)/9; return [v*.95, v>.15&&v<.55?.35:0]; }
-function sayStop(){ clearInterval(sayT); if(SAYING){ SAYING=null; try{ SA.pause(); }catch(e){} } const b=document.querySelector(".kid .bub"); if(b) b.classList.remove("on"); }
-function kidSay(part){
-  const h=new Date().getHours(), d=new Date(), wk=d.getDay()===6, cold=d.getMonth()===11||d.getMonth()<2, ny=(d.getMonth()===11&&d.getDate()>=28)||(d.getMonth()===0&&d.getDate()<=3)||(d.getMonth()===1);
-  const P={head:"head",hair:"head",belly:"belly",handR:"hand",handL:"hand",leg:"leg",cube:"cube"}[part]||"any";
-  const now=x=>x==="any"||(x==="n"&&(h>=19||h<4))||(x==="m"&&h>=5&&h<9&&!wk)||(x==="sat"&&wk)||(x==="cold"&&cold)||(x==="ny"&&ny);
-  let L=SAY.filter(x=>x[5]===P); if(P==="any"||!L.length) L=SAY.filter(x=>now(x[5]));
-  const n=sayN[P]=(sayN[P]===undefined ? Math.floor(Math.random()*L.length) : sayN[P]+1), x=L[n%L.length]; if(!x) return;
-  // 点过一轮以后，偶尔换成“随便说一句”，不会总是同一句
-  const y = P!=="any" && n>=L.length && n%3===2 ? (()=>{ const M=SAY.filter(q=>now(q[5])); return M[n%M.length]; })() : x;
-  sayStop(); SAYING=y; if(K3) K3.play(KID, y[4]);
-  const b=document.querySelector(".kid .bub"); if(b){ b.innerHTML=`<b>${esc(y[2])}</b><span>${esc(y[3])}</span>`; b.classList.add("on"); }
-  try{ if(navigator.audioSession && navigator.audioSession.type!=="playback") navigator.audioSession.type="playback"; }catch(e){}
-  if(!SA.src) SA.src=SAY_SRC;
-  const seek=()=>{ try{ SA.currentTime=y[0]; }catch(e){} }; if(SA.readyState>=1) seek(); else SA.addEventListener("loadedmetadata",()=>{ if(SAYING===y) seek(); },{once:true});
-  const p=SA.play(); if(p&&p.catch) p.catch(()=>{});
-  const t0=Date.now(); sayT=setInterval(()=>{ if(SAYING!==y) return; const past=SA.currentTime>=y[0]+y[1] && SA.currentTime<y[0]+y[1]+2;
-    if(past || Date.now()-t0>y[1]*1000+6000){ clearInterval(sayT); SA.pause(); SAYING=null; const q=document.querySelector(".kid .bub"); setTimeout(()=>{ if(!SAYING&&q) q.classList.remove("on"); },1300); } }, 30);
-}
-function kidNode(){   // 今日页每次重画都用同一个人物，不重新加载
-  if (!K3BOX){ K3BOX=document.createElement("div"); K3BOX.className="kid"; K3BOX.innerHTML=`<div class="bub"></div><div class="k3"><img src="${KIDIMG[1]}" alt=""></div>`;
-    k3Mount(K3BOX.querySelector(".k3"), {keep:1, active:()=>TAB==="today"&&!FOCUS, mouth:sayMouth, ontouch:(k,part)=>{ kidSay(part); return false; },
-      onready:s=>{ K3=s; setTimeout(()=>{ if(TAB==="today"&&!FOCUS&&!SAYING) s.play(KID,"wave"); },500); }, onfail:()=>{ K3=null; K3BOX.querySelector(".k3").classList.remove("k3on"); }});
-    K3BOX.onclick=()=>{ if(!K3) kidSay("any"); }; }
-  return K3BOX; }
-document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState!=="visible") sayStop(); });
+const KIDIMG=("1"&&KID)?{xinyuan:["assets/avatar-xinyuan.webp?v=c0a4f1d2","assets/kid-xinyuan.webp?v=c0a4f1d2"], youran:["assets/avatar-youran.webp?v=c0a4f1d2","assets/kid-youran.webp?v=c0a4f1d2"]}[KID]:null;   // 两个孩子的形象图放好了才显示
 document.addEventListener("touchstart", ()=>{}, {passive:true});   // iPad 上让按钮一按下就有反馈
 const RM=matchMedia("(prefers-reduced-motion: reduce)");
 // 选中的标签下面那块白色胶囊，用弹簧滑过去；第一次直接放好
@@ -737,7 +690,7 @@ const LIBICON = {
 };
 function frameOn(id){ document.querySelectorAll(".pane").forEach(p=>p.classList.remove("on","enter")); const p=id==="lb"?FR.lb:$("#"+id); p.classList.add("on");
   if (!RM.matches){ p.classList.add("enter"); p.addEventListener("animationend", ()=>p.classList.remove("enter"), {once:true}); } }
-function quiet(){ sayStop(); try{ dxStop(); }catch(e){} if (API.lb) API.lb.leave(); }   // 离开时停声音；做到哪一步已经保存
+function quiet(){ try{ dxStop(); }catch(e){} if (API.lb) API.lb.leave(); }   // 离开时停声音；做到哪一步已经保存
 function setTab(t){
   if (FOCUS) endFocus(false);
   quiet(); TAB=t;
@@ -810,9 +763,8 @@ function sheet(title, text, btns, from){
   $("#ask").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>close(btns[+b.dataset.i][1]));
 }
 function celebrate(title, text, fn){
-  document.body.insertAdjacentHTML("beforeend", `<div class="ask" id="ask"><div class="askb cel" role="dialog" aria-modal="true">${KIDIMG?`<div class="k3 k3c"><img src="${KIDIMG[1]}" alt=""></div>`:""}<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="askr" style="justify-content:center"><button class="btn" id="ask-ok">好的</button></div></div></div>`);
-  let cs=null; const cb=$("#ask .k3c"); if(cb) k3Mount(cb,{onready:s=>{ cs=s; let i=0; const go=()=>{ if(cs&&cb.isConnected){ s.play(KID,["cheer","jump","dance","clap"][i++%4]); setTimeout(go,3000); } }; go(); }});
-  $("#ask-ok").onclick=()=>{ const a=$("#ask"); a.classList.add("out"); setTimeout(()=>{ if(cs){ try{ cs.destroy(); }catch(e){} cs=null; } a.remove(); fn&&fn(); }, RM.matches?0:170); };
+  document.body.insertAdjacentHTML("beforeend", `<div class="ask" id="ask"><div class="askb cel" role="dialog" aria-modal="true">${KIDIMG?`<img class="kidav" src="${KIDIMG[0]}" alt="">`:""}<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="askr" style="justify-content:center"><button class="btn" id="ask-ok">好的</button></div></div></div>`);
+  $("#ask-ok").onclick=()=>{ const a=$("#ask"); a.classList.add("out"); setTimeout(()=>{ a.remove(); fn&&fn(); }, RM.matches?0:170); };
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ if (b.dataset.t===TAB && TAB==="lib" && LIBV){ quiet(); LIBV=null; frameOn("lib"); renderLib(); syncSub(); return; } if (b.dataset.t!==TAB) setTab(b.dataset.t); });
 $("#gear").onclick=()=>setTab(TAB==="help"?"today":"help");
@@ -895,8 +847,8 @@ function renderTodayInner(){
       ${review?`<button class="chip glass" id="x-rv"><span class="ic x">${ICON.x}</span><span class="mt"><b>期末复习</b><small>${daysTo(EXAM_DAY)>0?`语数外按单元复习，离考试还有 ${daysTo(EXAM_DAY)} 天`:"语数外按单元复习"}</small></span><span class="r">${ICON.chev}</span></button>`:""}
       <button class="chip glass" id="x-role"><span class="ic r">${ICON.r}</span><span class="mt"><b>角色扮演</b><small>想玩就玩，不算任务</small></span><span class="r">${ICON.chev}</span></button>
     </div>
+    ${KIDIMG?`<div class="kid"><img src="${KIDIMG[1]}" alt=""></div>`:""}
   </div>`;
-  if (KIDIMG) $("#today .tdy2").appendChild(kidNode());
   if ($("#x-rv")) $("#x-rv").onclick=()=>{ location.href="../review/"+KID+"/"; };
   if ($("#t-lb")) $("#t-lb").onclick=()=>toast(`听力营 ${mdCN(lbStart())}开始。想改日期，点右上角的齿轮`);
   if ($("#t-m")) $("#t-m").onclick=ev=>{
@@ -944,7 +896,7 @@ function renderHelp(){
       <tr><td>抄写默写</td><td>学校抄写背默结束后开始，90 天，配打印纸。先默写昨天的（iPad 念题、对答案、错的进错词本），再抄写今天的。</td></tr>
     </table>
     <p>“今日”按时间列出今天要做的事，点一下进入全屏练习；左上角 ✕ 随时退出，做到哪一步都会记住，下次点“继续”接着做。“学习库”里的故事、角色扮演、词汇本、句型本、考点本、错词本随时可以翻，不算任务。“进度”里能看两门课的 90 天日历，点听力营的某一天可以补练。</p>
-    <p>跟读和字幕精听时嫌快，点“慢速”，声音会放慢到八成。故事里的人物可以点，会跳一下、说一句自己的台词。“今日”页和训练里的${KID==="youran"?"悠然":KID==="xinyuan"?"心远":"孩子"}也可以点、可以拖着转身；故事里 Ben 由心远来演，Lily 由悠然来演。</p>
+    <p>跟读和字幕精听时嫌快，点“慢速”，声音会放慢到八成。</p>
     <h2>声音和跟读识别</h2>
     <p>练习页面左下角有“🔊 恢复声音”：声音突然变小或没有了，点一下，会关掉麦克风、重置 iPad 的播放模式、重新载入音频，听到“叮”一声就好了。网页没办法直接调出 iPad 的音量条；点完还是小，再按一下 iPad 侧面的音量 + 键。</p>
     <p>跟读要用 Safari 的语音识别（和 iPad 的“听写”是同一个）。识别偶尔启动不了，网页会自己换个方式重试；实在不行会变成“读完了”按钮，旁边的“🎤 重新打开识别”可以再试。一直不行时检查：设置 → 通用 → 键盘 → “启用听写”打开、听写语言勾上英语；设置 → Safari → 麦克风为“允许”。</p>

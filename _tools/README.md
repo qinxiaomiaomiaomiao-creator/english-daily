@@ -53,16 +53,14 @@
 - 自然拼读模块已去掉（2026-11-28），但 `phonics_v1` 记录保留在孩子 iPad 上，
   备份码里也带着；`audio/a8_*.mp3` 仍被抄写默写用来读单词，不要删。
 
-## 人物形象（2026-12 用 Blender 重做）
+## 人物形象
 
-- `assets/kid3d.*.js` + `kid3d-xinyuan.*.glb` / `kid3d-youran.*.glb`：两个孩子的实时 3D
-  形象（three.js）。`Kid3D.mount(元素, {kids, base, files, mouth, ontouch, onready, onfail})`，
-  返回的对象用 `play(孩子, 动作)`。画不出来时页面保留静态图 `kid-*.webp`。
-- `assets/cast/*.webp`：故事人物的动作图（4×3 格，每格 372×600），`.s.webp` 是单张缩略图；
-  用法在 `lb.html` 的 `CAST3D`。Ben 用心远，Lily 用悠然，左右各一套（`_l`）。换图后要改 `CAST_V`。
-- `assets/stage.*.js` 是打包好的动画引擎，在原包上打了补丁（人物、道具换成图片）。
-- `assets/kidsay.*.mp3`：“今日”页点人物时说的话，从故事录音里剪的。
-- 建模、渲染、打补丁的脚本在项目文件 `listening-camp/src-3d/`。
+家长 2026-12-22 定：人物用原来的卡通形象，不用 Blender 渲染的 3D 人物（试过写实版和 Q 版，都没采用）。
+
+- `assets/avatar-*.webp`、`kid-*.webp`、`icon-*.png`：两个孩子的卡通图（家长用 GPT 生成）。
+  换图后要改页面里图片地址后面的 `?v=`。
+- 故事里的人物是 `lb.html` 的 `ART.CH` 和 `assets/stage.*.js`（打包好的动画引擎）里画的矢量卡通人物。
+  `stage.*.js` 只在原包上打了一个补丁：镜头推近时不露出黑边。
 
 ## 听力营开始日期
 
