@@ -91,7 +91,10 @@ main{padding:18px 28px 28px}
 .stage .rstage,.cover .rstage{position:absolute;inset:0;z-index:1}
 .rs .lyr, .rs .lyr *{animation-play-state:paused!important}
 .cover .lyr{position:absolute;inset:0}
-.stage .rstage > div{width:100%!important;height:100%!important}
+.tapname{position:absolute;z-index:4;transform:translate(-50%,-100%);width:auto!important;height:auto!important;background:#fff;color:#1D1D1F;font-size:20px;font-weight:700;padding:6px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(20,30,60,.2);pointer-events:none;animation:tapup 1.5s ease-out both}
+@keyframes tapup{0%{opacity:0;margin-top:14px}14%,75%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-10px}}
+[data-cast]{cursor:pointer;touch-action:manipulation}
+.stage .rstage > div:not(.tapname){width:100%!important;height:100%!important}
 .lyr svg,.thumb svg{width:100%;height:100%;display:block}
 .hero>*{min-width:0}
 .stage .badge{position:absolute;top:12px;left:14px;background:rgba(255,255,255,.85);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mut);z-index:3}
@@ -430,7 +433,29 @@ body{font-size:var(--t-body)}
 .fb .lab{font-size:var(--t-sm)!important}
 
 </style>
-<style>header,#rot{display:none!important}main{padding-top:90px!important}</style><style>.uic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-0.16em;margin:0 .08em}.uic svg{width:100%;height:100%;display:block}</style><script>// 界面上的表情符号统一换成线条图标（Phosphor，MIT）：把文字里的这些符号就地换成 SVG，内容里的单词图不受影响
+<style>header,#rot{display:none!important}main{padding-top:90px!important}</style><style>.uic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-0.16em;margin:0 .08em}.uic svg{width:100%;height:100%;display:block}
+/* 晚上背景是深色：字幕、跟读结果放在浅色底上，字才看得清 */
+.lcol .sub{padding:10px 22px 12px;border-radius:24px;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.7);min-height:112px;display:flex;flex-direction:column;justify-content:center}
+.lcol .turn:not(:empty){padding:8px 16px;border-radius:22px;background:rgba(255,255,255,.88)}
+.lcol .ctrl .yourturn:not(:empty),.lcol .ctrl .starbox:not(:empty){padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.88);min-width:0!important}
+.roles button .av3{width:58px;height:58px;border-radius:50%;background:linear-gradient(#EAF4FF,#D5E8FF);flex:none}
+.btn.slow.on{background:#0E8FA3;color:#fff}
+/* 陪练的 3D 小人 */
+#buddy{position:fixed;right:34px;bottom:0;width:300px;height:min(430px,calc(100dvh - 640px));min-height:250px;z-index:6;display:none}
+#buddy.on{display:block}
+body.bdy #main{padding-bottom:230px}
+#buddy img{position:absolute;inset:auto 0 0 0;width:100%;height:92%;object-fit:contain;object-position:bottom}
+#buddy.k3on img{opacity:0}
+.box .k3c{position:relative;width:250px;height:330px;margin:-20px auto 4px}
+.box .k3c img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.box .k3c.k3on img{opacity:0}
+/* 听力小测的新题型 */
+.qhid{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;color:var(--mut);font-size:20px}
+.qtxt{font-size:28px;margin-top:6px;min-height:44px}
+.qopt.who{display:flex;flex-direction:column;align-items:center;gap:8px}.qopt.who svg{width:104px;height:104px;border-radius:50%;background:linear-gradient(#EAF4FF,#D5E8FF)}
+.qopt.sc{padding:10px!important}.qopt.sc .th{width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden}.qopt.sc svg{width:100%;height:100%;display:block}
+.qopts.col{grid-template-columns:1fr!important;max-width:760px;margin-left:auto;margin-right:auto}.qopts.col .qopt{min-height:72px;padding:16px 22px;font-size:24px}
+</style><script>// 界面上的表情符号统一换成线条图标（Phosphor，MIT）：把文字里的这些符号就地换成 SVG，内容里的单词图不受影响
 (function(){
   var P={"▶": "<path d=\"M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z\"/>", "⏸": "<path d=\"M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z\"/>", "⏹": "<path d=\"M216,56V200a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40H200A16,16,0,0,1,216,56Z\"/>", "⏯": "<path d=\"M184,64V192a8,8,0,0,1-16,0V64a8,8,0,0,1,16,0Zm40-8a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,224,56Zm-87.33,58.66L48.48,58.51A15.91,15.91,0,0,0,24,71.85v112.3A15.83,15.83,0,0,0,32.23,198a15.95,15.95,0,0,0,16.25-.53l88.19-56.15a15.8,15.8,0,0,0,0-26.68Z\"/>", "⏭": "<path d=\"M208,40V216a8,8,0,0,1-16,0V146.77L72.43,221.55A15.95,15.95,0,0,1,48,208.12V47.88A15.95,15.95,0,0,1,72.43,34.45L192,109.23V40a8,8,0,0,1,16,0Z\"/>", "🔊": "<path d=\"M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z\"/>", "🎤": "<path d=\"M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z\"/>", "↻": "<path d=\"M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z\"/>", "↩": "<path d=\"M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,45.66L51.31,80H168A64.07,64.07,0,0,1,232,144Z\"/>", "☀": "<path d=\"M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z\"/>", "🌙": "<path d=\"M235.54,150.21a104.84,104.84,0,0,1-37,52.91A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48a104.84,104.84,0,0,1,52.91-37,8,8,0,0,1,10,10,88.08,88.08,0,0,0,109.8,109.8,8,8,0,0,1,10,10Z\"/>", "🎭": "<path d=\"M217,34.8a15.94,15.94,0,0,0-14.82-1.71C188.15,38.55,159.82,47.71,128,47.71S67.84,38.55,53.79,33.09A16,16,0,0,0,32,48v55.77c0,35.84,9.65,69.65,27.18,95.18,18.16,26.46,42.6,41,68.82,41s50.66-14.57,68.82-41C214.35,173.44,224,139.63,224,103.79V48A16,16,0,0,0,217,34.8Zm-9,69c0,32.64-8.66,63.23-24.37,86.13C168.54,211.9,148.79,224,128,224s-40.54-12.1-55.63-34.08C56.66,167,48,136.43,48,103.79V48c15.11,5.87,45.58,15.71,80,15.71S192.9,53.87,208,48v55.81Zm-18,18.87A8,8,0,1,1,178,133.33c-2.68-3-8.85-5.33-14-5.33s-11.36,2.34-14,5.33A8,8,0,1,1,138,122.66c5.71-6.38,16.14-10.66,26-10.66S184.25,116.28,190,122.66ZM92,128c-5.19,0-11.36,2.34-14,5.33A8,8,0,1,1,66,122.66C71.75,116.28,82.18,112,92,112s20.25,4.28,26,10.66A8,8,0,1,1,106,133.33C103.36,130.34,97.19,128,92,128Zm76.45,45.19a52.9,52.9,0,0,1-80.9,0A8,8,0,1,1,99.72,162.8a36.89,36.89,0,0,0,56.56,0,8,8,0,0,1,12.17,10.39Z\"/>", "🗣": "<path d=\"M144,165.68a68,68,0,1,0-71.9,0c-20.65,6.76-39.23,19.39-54.17,37.17a8,8,0,0,0,12.25,10.3C50.25,189.19,77.91,176,108,176s57.75,13.19,77.88,37.15a8,8,0,1,0,12.25-10.3C183.18,185.07,164.6,172.44,144,165.68ZM56,108a52,52,0,1,1,52,52A52.06,52.06,0,0,1,56,108ZM207.36,65.6a108.36,108.36,0,0,1,0,84.8,8,8,0,0,1-7.36,4.86,8,8,0,0,1-7.36-11.15,92.26,92.26,0,0,0,0-72.22,8,8,0,0,1,14.72-6.29ZM248,108a139,139,0,0,1-11.29,55.15,8,8,0,0,1-14.7-6.3,124.43,124.43,0,0,0,0-97.7,8,8,0,1,1,14.7-6.3A139,139,0,0,1,248,108Z\"/>", "📖": "<path d=\"M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z\"/>", "📕": "<path d=\"M208,24H72A32,32,0,0,0,40,56V224a8,8,0,0,0,8,8H192a8,8,0,0,0,0-16H56a16,16,0,0,1,16-16H208a8,8,0,0,0,8-8V32A8,8,0,0,0,208,24Zm-8,160H72a31.82,31.82,0,0,0-16,4.29V56A16,16,0,0,1,72,40H200Z\"/>", "🎧": "<path d=\"M201.89,54.66A103.43,103.43,0,0,0,128.79,24H128A104,104,0,0,0,24,128v56a24,24,0,0,0,24,24H64a24,24,0,0,0,24-24V144a24,24,0,0,0-24-24H40.36A88,88,0,0,1,128,40h.67a87.71,87.71,0,0,1,87,80H192a24,24,0,0,0-24,24v40a24,24,0,0,0,24,24h16a24,24,0,0,0,24-24V128A103.41,103.41,0,0,0,201.89,54.66ZM64,136a8,8,0,0,1,8,8v40a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V136Zm152,48a8,8,0,0,1-8,8H192a8,8,0,0,1-8-8V144a8,8,0,0,1,8-8h24Z\"/>", "📱": "<path d=\"M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z\"/>", "💾": "<path d=\"M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z\"/>", "🔑": "<path d=\"M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM224,98.1c-1.09,34.09-29.75,61.86-63.89,61.9H160a63.7,63.7,0,0,1-23.65-4.51,8,8,0,0,0-8.84,1.68L116.69,168H96a8,8,0,0,0-8,8v16H72a8,8,0,0,0-8,8v16H40V187.31l58.83-58.82a8,8,0,0,0,1.68-8.84A63.72,63.72,0,0,1,96,95.92c0-34.14,27.81-62.8,61.9-63.89A64,64,0,0,1,224,98.1ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z\"/>", "🧩": "<path d=\"M220.27,158.54a8,8,0,0,0-7.7-.46,20,20,0,1,1,0-36.16A8,8,0,0,0,224,114.69V72a16,16,0,0,0-16-16H171.78a35.36,35.36,0,0,0,.22-4,36.11,36.11,0,0,0-11.36-26.24,36,36,0,0,0-60.55,23.62,36.56,36.56,0,0,0,.14,6.62H64A16,16,0,0,0,48,72v32.22a35.36,35.36,0,0,0-4-.22,36.12,36.12,0,0,0-26.24,11.36,35.7,35.7,0,0,0-9.69,27,36.08,36.08,0,0,0,33.31,33.6,35.68,35.68,0,0,0,6.62-.14V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V165.31A8,8,0,0,0,220.27,158.54ZM208,208H64V165.31a8,8,0,0,0-11.43-7.23,20,20,0,1,1,0-36.16A8,8,0,0,0,64,114.69V72h46.69a8,8,0,0,0,7.23-11.43,20,20,0,1,1,36.16,0A8,8,0,0,0,161.31,72H208v32.23a35.68,35.68,0,0,0-6.62-.14A36,36,0,0,0,204,176a35.36,35.36,0,0,0,4-.22Z\"/>", "👀": "<path d=\"M176,32c-20.61,0-38.28,18.16-48,45.85C118.28,50.16,100.61,32,80,32c-31.4,0-56,42.17-56,96s24.6,96,56,96c20.61,0,38.28-18.16,48-45.85,9.72,27.69,27.39,45.85,48,45.85,31.4,0,56-42.17,56-96S207.4,32,176,32ZM106.92,186.39C99.43,200.12,89.62,208,80,208s-19.43-7.88-26.92-21.61a104.81,104.81,0,0,1-10.24-29.23,32,32,0,1,0,0-58.32A104.81,104.81,0,0,1,53.08,69.61C60.57,55.88,70.38,48,80,48s19.43,7.88,26.92,21.61C115.35,85.07,120,105.81,120,128S115.35,170.93,106.92,186.39ZM40,128a16,16,0,1,1,16,16A16,16,0,0,1,40,128Zm162.92,58.39C195.43,200.12,185.62,208,176,208s-19.43-7.88-26.92-21.61a104.81,104.81,0,0,1-10.24-29.23,32,32,0,1,0,0-58.32,104.81,104.81,0,0,1,10.24-29.23C156.57,55.88,166.38,48,176,48s19.43,7.88,26.92,21.61C211.35,85.07,216,105.81,216,128S211.35,170.93,202.92,186.39ZM136,128a16,16,0,1,1,16,16A16,16,0,0,1,136,128Z\"/>", "👏": "<path d=\"M160.22,24V8a8,8,0,0,1,16,0V24a8,8,0,0,1-16,0ZM196.1,41a7.91,7.91,0,0,0,4.17,1.17,8,8,0,0,0,6.84-3.83l8-13.11a8,8,0,0,0-13.68-8.33l-8,13.1A8,8,0,0,0,196.1,41Zm47.51,12.59a8,8,0,0,0-10.08-5.16l-15.06,4.85a8,8,0,0,0,2.46,15.62,8.15,8.15,0,0,0,2.46-.39l15.05-4.85A8,8,0,0,0,243.61,53.55ZM217,97.58a80.22,80.22,0,0,1-10.22,94c-.34,1.73-.72,3.46-1.19,5.18A80.17,80.17,0,0,1,58.77,216L23.5,155a26,26,0,0,1,19.24-38.79l-3-5.2a26,26,0,0,1,19.2-38.78L58.24,71A26,26,0,0,1,95.47,36.53,26.06,26.06,0,0,1,140.3,37l12.26,21.2A26.07,26.07,0,0,1,195.81,61ZM109.07,55l0,0h0l25,43.17a26,26,0,0,1,17.33-10L126.42,45a10,10,0,1,0-17.35,10ZM72.12,63l6.46,11.17a26.05,26.05,0,0,1,17.32-10L89.45,53A10,10,0,1,0,72.12,63Zm111.54,81-20.22-35a10,10,0,0,0-17.74,9.25L158.3,140a8,8,0,0,1-13.87,8l-36.5-63A10,10,0,1,0,90.58,95l26.05,45a8,8,0,0,1-13.87,8L71,93h0l0,0a10,10,0,0,0-17.33,10l35.22,61A8,8,0,0,1,75,172L54.72,137a10,10,0,0,0-17.34,10l35.27,61a64.12,64.12,0,0,0,117.42-15.44A63.52,63.52,0,0,0,183.66,144Zm19.41-38.42L181.93,69A10,10,0,0,0,164.55,79l33,57.05A80.2,80.2,0,0,1,207,161.51,64.23,64.23,0,0,0,203.07,105.58Z\"/>", "🔥": "<path d=\"M143.38,17.85a8,8,0,0,0-12.63,3.41l-22,60.41L84.59,58.26a8,8,0,0,0-11.93.89C51,87.53,40,116.08,40,144a88,88,0,0,0,176,0C216,84.55,165.21,36,143.38,17.85Zm40.51,135.49a57.6,57.6,0,0,1-46.56,46.55A7.65,7.65,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z\"/>", "💡": "<path d=\"M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z\"/>", "💪": "<path d=\"M248,120h-8V88a16,16,0,0,0-16-16H208V64a16,16,0,0,0-16-16H168a16,16,0,0,0-16,16v56H104V64A16,16,0,0,0,88,48H64A16,16,0,0,0,48,64v8H32A16,16,0,0,0,16,88v32H8a8,8,0,0,0,0,16h8v32a16,16,0,0,0,16,16H48v8a16,16,0,0,0,16,16H88a16,16,0,0,0,16-16V136h48v56a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16v-8h16a16,16,0,0,0,16-16V136h8a8,8,0,0,0,0-16ZM32,168V88H48v80Zm56,24H64V64H88V192Zm104,0H168V64h24V175.82c0,.06,0,.12,0,.18s0,.12,0,.18V192Zm32-24H208V88h16Z\"/>", "🎉": "<path d=\"M111.49,52.63a15.8,15.8,0,0,0-26,5.77L33,202.78A15.83,15.83,0,0,0,47.76,224a16,16,0,0,0,5.46-1l144.37-52.5a15.8,15.8,0,0,0,5.78-26Zm-8.33,135.21-35-35,13.16-36.21,58.05,58.05Zm-55,20,14-38.41,24.45,24.45ZM156,168.64,87.36,100l13-35.87,91.43,91.43ZM160,72a37.8,37.8,0,0,1,3.84-15.58C169.14,45.83,179.14,40,192,40c6.7,0,11-2.29,13.65-7.21A22,22,0,0,0,208,23.94,8,8,0,0,1,224,24c0,12.86-8.52,32-32,32-6.7,0-11,2.29-13.65,7.21A22,22,0,0,0,176,72.06,8,8,0,0,1,160,72ZM136,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm101.66,82.34a8,8,0,1,1-11.32,11.31l-16-16a8,8,0,0,1,11.32-11.32Zm4.87-42.75-24,8a8,8,0,0,1-5.06-15.18l24-8a8,8,0,0,1,5.06,15.18Z\"/>", "🏆": "<path d=\"M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z\"/>", "🌟": "<path d=\"M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z\"/>", "⭐": "<path d=\"M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z\"/>", "✔": "<path d=\"M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z\"/>", "🍳": "<path d=\"M88,48V16a8,8,0,0,1,16,0V48a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,128,56Zm32,0a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,160,56Zm92.8,46.4L224,124v60a32,32,0,0,1-32,32H64a32,32,0,0,1-32-32V124L3.2,102.4a8,8,0,0,1,9.6-12.8L32,104V80a8,8,0,0,1,8-8H216a8,8,0,0,1,8,8v24l19.2-14.4a8,8,0,0,1,9.6,12.8ZM208,88H48v96a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16Z\"/>"}, C={"⭐": "#F2A93B", "🌟": "#F2A93B", "🏆": "#F2A93B", "☀": "#FF9500", "🌙": "#5856D6", "🔥": "#FF6A00", "🎉": "#FF375F"};
   var keys=Object.keys(P).sort(function(a,b){return b.length-a.length;});
@@ -469,6 +494,32 @@ body{font-size:var(--t-body)}
 <script>
 const ENV = __LB.ENV;
 // ===== 插画引擎：角色 + 场景（SVG） =====
+// ---------- 故事人物：Blender 渲染的动作图 ----------
+// 每个人物一张 4×3 的动作图（站立 3 种口型、眨眼、两种手势各 3 种口型、两个过渡），动画舞台按声音大小选口型；.s.webp 是缩略用的单张。
+// h：在舞台里的高度（孩子站直约 262），b：脚底在图里的位置，two：左右各渲染了一套（衣服图案和发夹不会反）
+const CAST_BASE = "../assets/cast/", CAST_V = "97e29e57";
+const CAST3D = window.CAST3D = (()=>{
+  const kid=291, adult=381, o={}, add=(n,f,h,b,two)=>o[n]={f:f||n, h, b, two:!!two};
+  add("Ben","xinyuan",kid,.976,1); add("Lily","youran",kid,.976,1);
+  "Sam Tina Jack Gold Lucy Max".split(" ").forEach(n=>add(n,"",kid,.976)); add("Kitty","",245,.976);
+  "Mum Dad Grandpa Grandma Uncle Aunt Miss MrGreen Shop Waiter King Coach Doctor Guide".split(" ").forEach(n=>add(n,"",adult,.982));
+  add("PapaBear","",400,.976); add("MamaBear","",360,.976); add("BabyBear","",250,.976);
+  o.url=f=>CAST_BASE+f+".webp?v="+CAST_V; o.still=f=>CAST_BASE+f+".s.webp?v="+CAST_V;
+  return o; })();
+const CAST_IMG = {};
+function castLoad(names){ names.forEach(n=>{ const c=CAST3D[n]; if(!c || !c.f) return; (c.two?[c.f,c.f+"_l"]:[c.f]).forEach(f=>{ if(CAST_IMG[f]) return; const im=CAST_IMG[f]=new Image(); im.onerror=()=>{ delete CAST3D[n]; }; im.src=CAST3D.url(f); }); }); }   // 图没下载到就退回原来的画法
+function castStill(n, x, gy, hh, left){ const c=CAST3D[n], f=c.f+(c.two&&left?"_l":""), w=hh*.62;
+  return `<image href="${CAST3D.still(f)}" x="${-w/2}" y="${-hh*c.b}" width="${w}" height="${hh}" transform="translate(${x} ${gy}) scale(${!c.two&&left?-1:1} 1)"/>`; }
+// 点故事里的人物：跳一下；没有在播放时，会说一句自己在这一幕的台词
+window.CAST3DTap = (name, el, ev)=>{
+  try{ el.animate([{transform:"translateY(0) scale(1,1)"},{transform:"translateY(0) scale(1.06,.93)",offset:.16},{transform:"translateY(-13%) scale(.97,1.04)",offset:.46},{transform:"translateY(0) scale(1.05,.95)",offset:.76},{transform:"translateY(0) scale(1,1)"}],{duration:620,easing:"ease-out"}); }catch(e){}
+  const s=STG; if(!s) return; const box=s.host, r=box.getBoundingClientRect(), t=document.createElement("div"); t.className="tapname"; t.textContent=NAMES[name]||name;
+  const q=el.getBoundingClientRect(); t.style.left=Math.min(r.width-70,Math.max(70,q.left+q.width/2-r.left))+"px"; t.style.top=Math.max(50,q.top-r.top+4)+"px"; box.appendChild(t); setTimeout(()=>t.remove(),1500);
+  if (LISTENING || TURN || segTimer || !A.paused) return;
+  const e=EPS[s.ep-1], L=storyLines(e).filter(l=>l.i===s.scene && l.spk===name); if(!L.length) return;
+  const l=L[(s.tapn=(s.tapn||0)+1)%L.length]; playRange(s.ep, l.start, l.start+l.dur);
+};
+
 const ART = (() => {
 const W = 1600, H = 1000;
 const CH = {
@@ -677,6 +728,8 @@ function scene(sc, talker){
   let ppl = '';
   who.forEach((w,i)=>{
     const x = w.x/100*W;
+    if (CAST3D[w.n]){ const talk=w.n===talker, hh=CAST3D[w.n].h*1.5*many;
+      ppl += `<g class="${talk?'talker':'idle'}" style="transform-origin:${x}px ${gy}px;animation-delay:${i*0.35}s"><ellipse cx="${x}" cy="${gy+2}" rx="${hh*0.17}" ry="${hh*0.028}" fill="${talk?'#ffd166':'#14192d'}" opacity="${talk?.6:.22}"/>${castStill(w.n,x,gy,hh,x>W/2)}</g>`; return; }
     if (BEARS[w.n]){ const Hh=BEARS[w.n].h*many, sc2=Hh/110, flip=x>W/2?-1:1, talk=w.n===talker;
       ppl += `<g class="${talk?'talker':'idle'}" style="transform-origin:${x}px ${gy}px">` + (talk?`<ellipse cx="${x}" cy="${gy+6}" rx="${Hh*0.22}" ry="${Hh*0.035}" fill="#ffd166" opacity=".55"/>`:'') + `<g transform="translate(${x} ${gy}) scale(${sc2*flip} ${sc2})">${bear(w.n, talk)}</g></g>`; return; }
     if (EMOJI_CH[w.n]){ const [e,sz]=EMOJI_CH[w.n]; ppl += `<g class="${w.n===talker?'talker':'idle'}" style="transform-origin:${x}px ${gy}px">${emojiText(e, x, gy-10, sz)}</g>`; return; }
@@ -853,7 +906,7 @@ function speakTurn(text, replay, opt){
       best=Math.max(best, score); const pct=Math.round(score*100), pass=score>=PASS;
       const stars=pct>=95?3:pass?2:pct>=50?1:0;
       const say = pass ? PRAISE[Math.floor(Math.random()*PRAISE.length)] : pct>=50 ? "差一点点，看红色的词再读一次" : "声音大一点，再读一次";
-      sessPlay(); tone(pass);
+      sessPlay(); tone(pass); react(pass?"ok":"no");
       panel.innerHTML=`<div class="fb ${pass?"pass":"fail"}">
         <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?"on":""}" style="animation-delay:${i*0.12}s">★</span>`).join("")}</div>
         <div class="fbt"><div class="say">${say}</div><div class="lab">${label} ${pct}%</div></div>
@@ -862,7 +915,7 @@ function speakTurn(text, replay, opt){
       if(pass) later(()=>finish({score:best, pass:true, tries, mode}), 1600);
     }
     function manual(){ mode="manual"; sessPlay(); panel.innerHTML=`<span class="st mic">🗣 大声跟读</span>${B("t-hear","ghost","🔊 再听一遍")}${ASR?B("t-asr","ghost","🎤 重新打开识别"):""}${B("t-next","next","读完了，下一句")}`; bind(); }
-    function listening(extra){ panel.innerHTML=`<div class="lis"><span class="micdot">🎤</span><span class="st mic">轮到你读了</span><span class="meter"><i id="t-lv"></i></span>${extra||""}</div>`; }
+    function listening(extra){ react("listen"); panel.innerHTML=`<div class="lis"><span class="micdot">🎤</span><span class="st mic">轮到你读了</span><span class="meter"><i id="t-lv"></i></span>${extra||""}</div>`; }
     // 方式一：语音识别
     function viaASR(){
       // 一直听到孩子读完：中途卡住、停一下、从头重读都没关系——
@@ -963,6 +1016,11 @@ function srcFor(ep){
   return AUDIO_BASE + key;
 }
 let playId = 0, segTimer = null, curAudioEp = 0;
+let RATE = 1;       // 慢速：字幕精听、跟读、角色扮演里可以放慢到 0.8 倍，早餐播放始终原速
+function rateSet(v){ RATE=v; try{ A.defaultPlaybackRate=v; A.playbackRate=v; A.preservesPitch=true; A.webkitPreservesPitch=true; }catch(e){} }
+const SLOW_STEPS = new Set(["blind","text","echo","role"]);
+const slowBtn = ()=>`<button class="btn ghost slow ${RATE<1?"on":""}" data-slow aria-pressed="${RATE<1}">慢速${RATE<1?"：开":""}</button>`;
+document.addEventListener("click", ev=>{ const b=ev.target.closest&&ev.target.closest("[data-slow]"); if(!b) return; ST.slow=!(RATE<1); save(ST); rateSet(ST.slow?.8:1); b.outerHTML=slowBtn(); });
 let HOLD = false;   // 用户按了暂停：这时不做“卡住”检测，也不自动接着放
 function stopAudio(){ playId++; clearInterval(segTimer); segTimer=null; try{A.pause();}catch(e){} }
 function pauseAudio(){ HOLD = true; try{ A.pause(); }catch(e){} }
@@ -975,6 +1033,7 @@ function playRange(ep, start, end){
   return new Promise(resolve=>{
     stopAudio(); HOLD=false; if(!LISTENING) sessSet("playback"); const id = playId; const url = srcFor(ep); curAudioEp = ep;
     if (curUrl!==url){ curUrl=url; A.src=url; A.load(); }
+    if (A.playbackRate!==RATE) rateSet(RATE);
     let retry=false;
     const p = A.play(); if (p && p.catch) p.catch(()=>{});
     const go = ()=>{ if(id!==playId) return resolve(false); try{ A.currentTime=Math.max(0,start-0.25); }catch(e){}   // 提前 0.25 秒（段与段之间至少 0.6 秒静音），避免开头被吞
@@ -1012,6 +1071,8 @@ function stageFor(box, e){
   if (STG){ try{ STG.ctl.destroy(); }catch(x){} STG=null; }
   box.querySelectorAll(".rstage").forEach(x=>x.remove());
   const host = document.createElement("div"); host.className = "rstage"; box.appendChild(host);
+  host.addEventListener("pointerdown", ev=>{ const c=document.elementsFromPoint(ev.clientX,ev.clientY).map(n=>n.closest&&n.closest("[data-cast]")).find(n=>n&&n.offsetParent&&host.contains(n)); if(c) window.CAST3DTap(c.dataset.cast, c.lastChild.firstChild, ev); });
+  castLoad([...new Set(e.scenes.flatMap(x=>(x.who||"").split(/\s+/).map(w=>w.split(":")[0])))]);
   const ctl = LBStage.mount(host, e, IDX["ep"+e.ep], ENV[e.ep] || "");
   STG = {box, ctl, ep:e.ep, host, wasFollowing:false};
   return STG;
@@ -1033,6 +1094,7 @@ function drawStage(box, e, i, talker){
   if (!window.LBStage || STAGE_OFF) return;
   let s; try { s = stageFor(box, e); } catch(err){ stageFail(err); return; }
   box.classList.add("rs");
+  s.scene=i;
   if (!stageFollowing(s)){ s.ctl.pause(); s.ctl.seek(s.ctl.lineTime(i, talker)); }
   const b = box.querySelector(".badge"); if (b) b.textContent = `${i+1} / ${e.scenes.length}`;
 }
@@ -1042,7 +1104,8 @@ function drawStage(box, e, i, talker){
   if (!document.body.contains(s.host)){ try{ s.ctl.destroy(); }catch(x){} STG=null; return; }
   if (stageFollowing(s)){
     const f = A.currentTime * s.ctl.fps;
-    if (!s.ctl.playing()){ s.ctl.seek(A.currentTime); s.ctl.play(); }
+    if (RATE!==1){ if (s.ctl.playing()) s.ctl.pause(); if (Math.abs(s.ctl.frame()-f)>=1) s.ctl.seek(A.currentTime); }
+    else if (!s.ctl.playing()){ s.ctl.seek(A.currentTime); s.ctl.play(); }
     else if (Math.abs(s.ctl.frame() - f) > 5) s.ctl.seek(A.currentTime);
     s.wasFollowing = true;
   } else if (s.wasFollowing){
@@ -1061,7 +1124,8 @@ function drawStageOld(box, e, i, talker){
   if (old){ old.classList.remove("show"); old.style.opacity=0; setTimeout(()=>old.remove(), 500); }
   const b = box.querySelector(".badge"); if (b) b.textContent = `${i+1} / ${e.scenes.length}`;
 }
-function avatar(r){ return ART.CH[r] ? `<svg viewBox="-30 -112 60 116">${ART.person(r,false)}</svg>` : ART.BEARS[r] ? `<svg viewBox="-40 -112 80 116">${ART.bear(r,false)}</svg>` : ''; }
+function avatar(r){ const c=CAST3D[r]; if(c){ const a=c.h===381; return `<svg class="av3" viewBox="${a?'44 30 98 98':'16 14 154 154'}"><image href="${CAST3D.still(c.f)}" width="186" height="300"/></svg>`; }
+  return ART.CH[r] ? `<svg viewBox="-30 -112 60 116">${ART.person(r,false)}</svg>` : ART.BEARS[r] ? `<svg viewBox="-40 -112 80 116">${ART.bear(r,false)}</svg>` : ''; }
 function stageHTML(){ return `<div class="stage" id="stage"><span class="badge"></span></div>`; }
 
 // ---------- 打卡计时 ----------
@@ -1081,17 +1145,44 @@ function finish(){
   if (r.md && r.ed && ST.cur===SES.d && ST.cur<TOTAL) ST.cur = SES.d+1;
   save(ST); stopAudio(); confetti();
   const m = SES.kind==="m";
-  document.body.insertAdjacentHTML("beforeend", `<div class="overlay" id="ov"><div class="box">${KIDAV?`<img class="kidav" src="${KIDAV}" alt="">`:`<div style="font-size:70px">${m?"☀️":"🌙"}</div>`}<div class="big">打卡成功！</div><p class="tip" style="font-size:16px">Day ${SES.d} ${m?"早餐磨耳朵 40 分钟":"晚上的训练"}完成${r.md&&r.ed?"，今天两次都完成啦 🎉":""}</p><button class="btn" id="ovok">好的</button></div></div>`);
+  document.body.insertAdjacentHTML("beforeend", `<div class="overlay" id="ov"><div class="box">${KIDID?`<div class="k3c"><img src="${KIDPIC}" alt=""></div>`:`<div style="font-size:70px">${m?"☀️":"🌙"}</div>`}<div class="big">打卡成功！</div><p class="tip" style="font-size:16px">Day ${SES.d} ${m?"早餐磨耳朵 40 分钟":"晚上的训练"}完成${r.md&&r.ed?"，今天两次都完成啦 🎉":""}</p><button class="btn" id="ovok">好的</button></div></div>`);
+  const kc=$("#ov .k3c"); if(kc){ buddyShow(false); buddyIn(kc); }
   $("#ovok").onclick = ()=>{ $("#ov").remove(); const k=SES&&SES.kind; SES=null; if (window.parent!==window && parent.LBDone) parent.LBDone(k); else go("home"); };
 }
 function confetti(){ const c=document.createElement("div"); c.className="confetti-c"; c.innerHTML=Array.from({length:70},(_,i)=>`<i style="left:${Math.random()*100}%;background:${["#ef476f","#ffd166","#06d6a0","#118ab2","#ff7e3b"][i%5]};animation-delay:${Math.random()*0.8}s"></i>`).join(""); document.body.appendChild(c); setTimeout(()=>c.remove(),3600); }
+
+// ---------- 陪练：3D 的心远 / 悠然 ----------
+// 单词、句型、考点、小测这几步站在右下角：放读音时跟着对口型，轮到孩子读时侧耳听，读对答对就欢呼，错了给鼓励；点一下、拖一下也有反应。
+// 故事类的步骤画面里已经有他们，改成让画面里的人物跳起来庆祝。
+const K3F = {"js": "kid3d.e559a7d540.js", "xinyuan": "kid3d-xinyuan.2990d3246f.glb", "youran": "kid3d-youran.74f9dc8ef3.glb"};
+const KIDID = (location.pathname.match(/\/(xinyuan|youran)\//)||[])[1]||"";
+const KIDPIC = KIDID ? {xinyuan:"../assets/kid-xinyuan.webp?v=67e657f8", youran:"../assets/kid-youran.webp?v=67e657f8"}[KIDID] : "";
+let K3P=null, BD=null, BDEL=null, BDON=false;
+function k3Load(){ return K3P||(K3P=new Promise((ok,no)=>{ if(!KIDID) return no(new Error("no kid")); const x=document.createElement("script"); x.src="../assets/"+K3F.js; x.onload=()=>window.Kid3D?ok():no(new Error("kid3d")); x.onerror=()=>no(new Error("kid3d load")); document.head.appendChild(x); })); }
+const ENVC="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-";
+let BAN=null, BBUF=null;
+function buddyMouth(){   // 正在放的是哪一集，就用那一集的声音大小；单词等单独的录音没有数据，用轻快的开合代替
+  if (A.paused || !segTimer) return LISTENING ? [0,0] : null;
+  const e=ENV[curAudioEp], v=e ? Math.max(0,ENVC.indexOf(e[Math.floor(A.currentTime*30)]||"0"))/63 : .35+.35*Math.abs(Math.sin(A.currentTime*13));
+  return [Math.min(1,v*1.25), v>.12&&v<.4?.35:0]; }
+function buddyShow(on){
+  BDON=!!on && !!KIDID; document.body.classList.toggle("bdy", BDON); if (BDEL) BDEL.classList.toggle("on", BDON); if (!BDON || BDEL) return;
+  BDEL=document.createElement("div"); BDEL.id="buddy"; BDEL.className="on"; BDEL.innerHTML=`<img src="${KIDPIC}" alt="">`; document.body.appendChild(BDEL);
+  k3Load().then(()=>{ Kid3D.mount(BDEL,{kids:[KIDID], base:"../assets/", files:K3F, mouth:buddyMouth, active:()=>BDON, onready:s=>{ BD=s; s.play(KIDID,"wave"); }, onfail:()=>{ BD=null; BDEL.classList.remove("k3on"); }}); }).catch(()=>{});
+}
+function buddy(act){ if (BD && BDON) BD.play(KIDID, act); }
+const YAY=["yay","cheer","clap","jump","hi5"]; let yayN=0;
+function react(kind){   // listen / ok / no
+  if (kind==="ok"){ buddy(YAY[yayN++%YAY.length]); stageHop(); } else if (kind==="no") buddy("go"); else buddy(kind); }
+function stageHop(){ if(BDON) return; const s=STG; if(!s||!document.body.contains(s.host)) return; s.host.querySelectorAll("[data-cast]").forEach((d,i)=>{ const el=d.lastChild&&d.lastChild.firstChild; if(el) try{ el.animate([{transform:"translateY(0) scale(1,1)"},{transform:"translateY(0) scale(1.05,.94)",offset:.15},{transform:"translateY(-11%) scale(.98,1.03)",offset:.45},{transform:"translateY(0) scale(1.04,.96)",offset:.76},{transform:"translateY(0) scale(1,1)"}],{duration:560,delay:i*90,iterations:2,easing:"ease-out"}); }catch(e){} }); }
+function buddyIn(box){ let st=null; k3Load().then(()=>{ if(!box.isConnected) return; Kid3D.mount(box,{kids:[KIDID], base:"../assets/", files:K3F, onready:x=>{ st=x; let i=0; const go1=()=>{ if(!box.isConnected){ return; } x.play(KIDID,["cheer","jump","dance","clap","spin"][i++%5]); setTimeout(go1,3000); }; go1(); }, onfail:()=>box.classList.remove("k3on")}); }).catch(()=>{}); }
 
 // ---------- 导航 ----------
 let VIEW = "home";
 $("#sfix").onclick=ev=>soundFix(ev.currentTarget);
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ if(SES && !SES.fin && !confirmLeave()) return; SES=null; go(b.dataset.v); });
 function confirmLeave(){ return true; }
-function go(v){ stopAudio(); VIEW=v; document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v)); ({home:vHome, cal:vCal, role:vRole, lib:vLib, words:vWords, gram:vGram, kd:vKd, guide:vGuide})[v](); hstat(); window.scrollTo(0,0); }
+function go(v){ stopAudio(); VIEW=v; rateSet(1); buddyShow(false); document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v)); ({home:vHome, cal:vCal, role:vRole, lib:vLib, words:vWords, gram:vGram, kd:vKd, guide:vGuide})[v](); hstat(); window.scrollTo(0,0); }
 function hstat(){ $("#hstat").textContent = `🔥 连续 ${streak()} 天，已打卡 ${doneCount()} / 180 次`; }
 
 // ---------- 首页 ----------
@@ -1138,6 +1229,7 @@ function vLib(){
   document.querySelectorAll(".ep").forEach(b=>b.onclick=()=>freePlay(+b.dataset.e));
 }
 function freePlay(ep, mode){
+  rateSet(ST.slow ? .8 : 1);
   const e = getEp(ep); mode = mode || "text";
   SES = null; stopAudio(); curScene = null;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===(mode==="role"?"role":"lib")));
@@ -1257,7 +1349,7 @@ function kdReviewed(x, ok){ const v=kstore()[x.k.id]; if(v){ if(x.iv) v.rv=[...n
 function kdQ(host, k, qi, cb, opts){
   opts=opts||{}; const q=k.qs[qi]; let answered=false;
   const head = `<div class="tip">${opts.head||""}<span class="chip kdc">考点 ${k.n}：${esc(k.t)}</span></div>`;
-  const fb = (ok, extra)=>{ const f=host.querySelector(".kfb"); f.innerHTML = (ok?`<b class="okc">✓ 对了！</b>`:`<b class="badc">✗ 再看看</b>`) + (q.why?`<div class="tip">💡 ${esc(q.why)}</div>`:"") + (extra||"") + `<div class="ctrl"><button class="btn" id="knext">下一题</button></div>`;
+  const fb = (ok, extra)=>{ react(ok?"ok":"no"); const f=host.querySelector(".kfb"); f.innerHTML = (ok?`<b class="okc">✓ 对了！</b>`:`<b class="badc">✗ 再看看</b>`) + (q.why?`<div class="tip">💡 ${esc(q.why)}</div>`:"") + (extra||"") + `<div class="ctrl"><button class="btn" id="knext">下一题</button></div>`;
     tone(ok); if(ok) addStars(1); host.querySelector("#knext").onclick=()=>cb(ok); };
   const say = t => t ? playT(t) : Promise.resolve();
   if (q.t==="c"){
@@ -1362,7 +1454,7 @@ function vKd(){
 }
 
 // 这个孩子的头像（形象图放好了才有）：打卡成功时出来
-const KIDAV=(()=>{ const k=(location.pathname.match(/\/(xinyuan|youran)\//)||[])[1]; return ("1"&&k)?"../assets/avatar-"+k+".webp?v=823eb132":""; })();
+const KIDAV=(()=>{ const k=(location.pathname.match(/\/(xinyuan|youran)\//)||[])[1]; return ("1"&&k)?"../assets/avatar-"+k+".webp?v=67e657f8":""; })();
 document.addEventListener("touchstart", ()=>{}, {passive:true});
 // 单词配图：统一用立体小插画（Fluent Emoji 3D，MIT 许可），没有合适图的词只显示文字
 const EMOMAP = {"⏰": "e2", "⏱️": "e411", "⏲️": "e440", "⏳": "e196", "⏸️": "e280", "▶️": "e318", "☀️": "e417", "☁️": "e86", "☂️": "e455", "☃️": "e392", "☎️": "e430", "☕": "e192", "☠️": "e383", "♟️": "e71", "♻️": "e340", "♾️": "e205", "⚠️": "e463", "⚡": "e184", "⚪": "e469", "⚫": "e29", "⚽": "e394", "⛈️": "e83", "⛵": "e362", "⛸️": "e203", "⛹️": "e291", "⛺": "e432", "✂️": "e369", "✅": "e67", "✈️": "e1", "✉️": "e131", "✋": "e337", "✍️": "e485", "✏️": "e285", "✨": "e397", "❄️": "e391", "❓": "e347", "❗": "e344", "❤️": "e345", "➕": "e320", "➗": "e114", "➡️": "e354", "⬆️": "e456", "⬇️": "e120", "⭐": "e409", "⭕": "e187", "🌀": "e107", "🌃": "e258", "🌅": "e418", "🌆": "e77", "🌇": "e419", "🌈": "e336", "🌉": "e42", "🌊": "e465", "🌋": "e461", "🌍": "e170", "🌏": "e169", "🌕": "e161", "🌞": "e416", "🌠": "e376", "🌡️": "e433", "🌤️": "e415", "🌦️": "e414", "🌧️": "e84", "🌨️": "e85", "🌫️": "e154", "🌬️": "e470", "🌭": "e193", "🌱": "e372", "🌲": "e132", "🌳": "e109", "🌷": "e450", "🌸": "e70", "🌾": "e374", "🌿": "e183", "🍀": "e158", "🍁": "e238", "🍂": "e141", "🍃": "e219", "🍅": "e442", "🍇": "e173", "🍉": "e466", "🍊": "e423", "🍋": "e221", "🍌": "e15", "🍍": "e314", "🍎": "e341", "🍐": "e283", "🍑": "e282", "🍒": "e69", "🍓": "e413", "🍔": "e179", "🍕": "e317", "🍗": "e327", "🍙": "e353", "🍚": "e95", "🍜": "e410", "🍞": "e40", "🍟": "e160", "🍦": "e396", "🍪": "e96", "🍫": "e74", "🍬": "e58", "🍯": "e188", "🍰": "e379", "🍱": "e23", "🍲": "e324", "🍳": "e97", "🍵": "e426", "🍽️": "e157", "🍾": "e35", "🎁": "e483", "🎂": "e28", "🎃": "e208", "🎄": "e76", "🎅": "e365", "🎆": "e149", "🎈": "e14", "🎉": "e279", "🎊": "e92", "🎋": "e422", "🎒": "e12", "🎞️": "e144", "🎢": "e358", "🎣": "e151", "🎤": "e241", "🎨": "e5", "🎫": "e438", "🎬": "e79", "🎭": "e289", "🎮": "e459", "🎯": "e49", "🎲": "e162", "🎵": "e252", "🎹": "e251", "🎻": "e460", "🏀": "e17", "🏁": "e68", "🏃": "e302", "🏅": "e407", "🏆": "e448", "🏊": "e305", "🏋️": "e298", "🏐": "e462", "🏒": "e202", "🏓": "e315", "🏕️": "e56", "🏖️": "e19", "🏘️": "e199", "🏙️": "e78", "🏛️": "e80", "🏜️": "e111", "🏞️": "e254", "🏠": "e198", "🏡": "e197", "🏢": "e262", "🏥": "e191", "🏨": "e195", "🏪": "e94", "🏫": "e367", "🏬": "e110", "🏭": "e140", "🏮": "e346", "🏯": "e209", "🏰": "e64", "🏷️": "e216", "🏸": "e13", "🏹": "e36", "🐄": "e100", "🐉": "e121", "🐌": "e389", "🐑": "e133", "🐒": "e246", "🐔": "e72", "🐕": "e116", "🐖": "e310", "🐘": "e130", "🐜": "e3", "🐝": "e189", "🐟": "e150", "🐠": "e449", "🐢": "e452", "🐦": "e27", "🐧": "e286", "🐬": "e117", "🐭": "e249", "🐯": "e439", "🐰": "e334", "🐱": "e65", "🐴": "e190", "🐶": "e115", "🐷": "e309", "🐹": "e181", "🐺": "e473", "🐻": "e20", "🐼": "e277", "🐾": "e281", "👀": "e135", "👁️": "e134", "👂": "e127", "👃": "e261", "👄": "e250", "👆": "e11", "👉": "e10", "👋": "e467", "👌": "e264", "👍": "e437", "👑": "e103", "👒": "e480", "👓": "e168", "👔": "e255", "👕": "e421", "👖": "e210", "👗": "e122", "👘": "e212", "👚": "e479", "👛": "e332", "👞": "e235", "👟": "e360", "👥": "e51", "👦": "e38", "👧": "e166", "👨": "e233", "👨‍⚕️": "e232", "👨‍🌾": "e231", "👨‍🍳": "e230", "👩": "e478", "👩‍⚕️": "e476", "👩‍🌾": "e475", "👩‍🏫": "e477", "👮": "e322", "👴": "e265", "👵": "e266", "👶": "e8", "👷": "e93", "👸": "e329", "👻": "e164", "💃": "e474", "💇": "e295", "💊": "e312", "💌": "e227", "💎": "e163", "💔": "e45", "💖": "e398", "💚": "e175", "💡": "e222", "💦": "e420", "💧": "e123", "💨": "e108", "💩": "e311", "💪": "e153", "💬": "eb1f4ac", "💭": "e434", "💯": "e200", "💰": "e244", "💳": "e102", "💴": "e489", "💸": "e245", "💻": "e218", "💼": "e43", "📅": "e53", "📆": "e427", "📋": "e81", "📍": "e359", "📏": "e412", "📐": "e447", "📕": "e82", "📖": "e269", "📘": "e30", "📚": "e34", "📛": "e253", "📜": "e370", "📝": "e240", "📞": "e429", "📢": "e226", "📣": "e239", "📤": "e272", "📦": "e273", "📧": "e126", "📮": "e323", "📰": "e257", "📱": "e243", "📳": "e458", "📷": "e55", "📸": "e54", "📺": "e431", "📻": "e335", "🔁": "e350", "🔂": "e351", "🔄": "e99", "🔊": "e399", "🔍": "e229", "🔔": "e22", "🔖": "e33", "🔙": "e9", "🔢": "e207", "🔤": "e206", "🔥": "e146", "🔦": "e152", "🔧": "e484", "🔪": "e213", "🔬": "e242", "🔴": "e342", "🔵": "e31", "🔺": "e348", "🕊️": "e119", "🕐": "e268", "🕒": "e436", "🕕": "e382", "🕗": "e129", "🕘": "e259", "🕛": "e453", "🕧": "e454", "🕯️": "e57", "🕰️": "e236", "🕸️": "e403", "🖊️": "e284", "🖌️": "e274", "🖍️": "e101", "🖥️": "e112", "🖼️": "e159", "🗂️": "e62", "🗃️": "e61", "🗄️": "e143", "🗑️": "e464", "🗓️": "e404", "🗣️": "e400", "🗺️": "e482", "🗼": "e441", "🗾": "e237", "😂": "e138", "😄": "e178", "😊": "e388", "😋": "e136", "😌": "e349", "😔": "e287", "😞": "e113", "😨": "e142", "😪": "e385", "😰": "e4", "😲": "e6", "😴": "e384", "😷": "e137", "🙂": "e386", "🙇": "e292", "🙈": "e371", "🙋": "e300", "🙌": "e338", "🙏": "e155", "🚄": "e185", "🚌": "e50", "🚒": "e145", "🚕": "e424", "🚗": "e7", "🚜": "e446", "🚣": "e301", "🚤": "e402", "🚦": "e457", "🚨": "e321", "🚪": "e118", "🚫": "e330", "🚮": "e224", "🚯": "e260", "🚲": "e25", "🚶": "e306", "🚻": "e352", "🚿": "e380", "🛁": "e18", "🛋️": "e98", "🛍️": "e377", "🛏️": "e21", "🛒": "e378", "🛖": "e201", "🛝": "e319", "🛞": "e468", "🛟": "e355", "🛠️": "e180", "🛡️": "e375", "🛣️": "e248", "🛶": "e60", "🟠": "e270", "🟡": "e488", "🟢": "e174", "🟣": "e331", "🟤": "e47", "🟫": "e48", "🤏": "e313", "🤒": "e139", "🤖": "e356", "🤝": "e182", "🤧": "e390", "🤩": "e408", "🤪": "e490", "🤫": "e381", "🤲": "e276", "🤵": "e297", "🤸": "e293", "🤾": "e299", "🥄": "e406", "🥅": "e172", "🥇": "e0", "🥔": "e325", "🥕": "e63", "🥗": "e176", "🥚": "e128", "🥛": "e167", "🥟": "e125", "🥢": "e75", "🥣": "e37", "🥤": "e104", "🥥": "e88", "🥦": "e44", "🥧": "e308", "🥩": "e106", "🥪": "e364", "🥫": "e59", "🥭": "e234", "🥮": "e247", "🥰": "e387", "🥱": "e487", "🥵": "e194", "🥶": "e90", "🥾": "e186", "🦁": "e223", "🦃": "e451", "🦆": "e124", "🦒": "e165", "🦓": "e491", "🦘": "e211", "🦜": "e278", "🦵": "e220", "🦶": "e156", "🦷": "e444", "🦹": "e304", "🦺": "e361", "🧁": "e105", "🧂": "e363", "🧃": "e24", "🧈": "e52", "🧊": "e204", "🧍": "e303", "🧑‍🏫": "e425", "🧑‍💼": "e263", "🧑‍🔬": "e368", "🧑‍🚒": "e148", "🧒": "e73", "🧓": "e267", "🧔": "e290", "🧗": "e294", "🧘": "e296", "🧠": "e39", "🧡": "e271", "🧢": "e26", "🧣": "e366", "🧤": "e171", "🧥": "e87", "🧦": "e395", "🧧": "e343", "🧨": "e147", "🧩": "e333", "🧭": "e91", "🧰": "e443", "🧱": "e41", "🧳": "e228", "🧴": "e225", "🧵": "e435", "🧶": "e486", "🧸": "e428", "🧹": "e46", "🧺": "e16", "🧼": "e393", "🧽": "e405", "🧾": "e339", "🩶": "e177", "🩷": "e316", "🪁": "e214", "🪆": "e256", "🪑": "e66", "🪙": "e89", "🪜": "e217", "🪟": "e471", "🪢": "e215", "🪥": "e445", "🪨": "e357", "🪴": "e326", "🪵": "e481", "🪽": "e472", "🫂": "e288", "🫐": "e32", "🫗": "e328", "🫨": "e373", "🫳": "e275", "👨‍👩‍👧": "e288", "👨‍👩‍👧‍👦": "e288", "👫": "e288", "👴👵": "e265", "🧑‍🤝‍🧑": "e307", "⏱": "e411", "⏲": "e440", "⏸": "e280", "▶": "e318", "☀": "e417", "☁": "e86", "☂": "e455", "☃": "e392", "☎": "e430", "☠": "e383", "♟": "e71", "♻": "e340", "♾": "e205", "⚠": "e463", "⛈": "e83", "⛸": "e203", "⛹": "e291", "✂": "e369", "✈": "e1", "✉": "e131", "✍": "e485", "✏": "e285", "❄": "e391", "❤": "e345", "➡": "e354", "⬆": "e456", "⬇": "e120", "🌡": "e433", "🌤": "e415", "🌦": "e414", "🌧": "e84", "🌨": "e85", "🌫": "e154", "🌬": "e470", "🍽": "e157", "🎞": "e144", "🏋": "e298", "🏕": "e56", "🏖": "e19", "🏘": "e199", "🏙": "e78", "🏛": "e80", "🏜": "e111", "🏞": "e254", "🏷": "e216", "👁": "e134", "👨‍⚕": "e232", "👩‍⚕": "e476", "🕊": "e119", "🕯": "e57", "🕰": "e236", "🕸": "e403", "🖊": "e284", "🖌": "e274", "🖍": "e101", "🖥": "e112", "🖼": "e159", "🗂": "e62", "🗃": "e61", "🗄": "e143", "🗑": "e464", "🗓": "e404", "🗣": "e400", "🗺": "e482", "🛋": "e98", "🛍": "e377", "🛏": "e21", "🛠": "e180", "🛡": "e375", "🛣": "e248"};
@@ -1386,7 +1478,7 @@ function sesSave(){
 }
 function renderSes(){
   STAR_N = 0;
-  stopAudio(); curScene=null;
+  stopAudio(); curScene=null; const stp=SES.steps[SES.i]; rateSet(SLOW_STEPS.has(stp)&&ST.slow ? .8 : 1); buddyShow(!["show","loop","blind","text","echo","role"].includes(stp));
   const I = dayInfo(SES.d), e = I.ep, m = SES.kind==="m";
   $("#main").innerHTML = `<div class="sbar ${m?'':'e'}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:16px">
       <div class="steps" style="margin:0;flex-wrap:nowrap;overflow-x:auto">${SES.steps.map((s,i)=>`<button class="step ${i===SES.i?'on':''} ${SES.done[i]?'done':''}" data-i="${i}">${i+1} ${STEP_NAMES[s]}</button>`).join("")}</div>
@@ -1426,7 +1518,7 @@ function storyPlayer(body, e, blind, done, opts={}){
   const L = storyLines(e);
   const cast = [...new Set(L.map(l=>l.spk).filter(x=>x!=="N"))];
   body.innerHTML = `<div class="split"><div class="lcol">` + stageHTML() + `<div class="sub ${blind?'blind':''}" id="sub"><div class="who"></div><div class="en">${blind?"只看图，猜猜发生了什么":"按 ▶ 开始"}</div><div class="cn"></div></div>
-    <div class="ctrl"><button class="btn" id="play">▶ 从头播放</button><button class="btn ghost" id="pause">⏸ 暂停</button><button class="btn ghost" id="resume">⏯ 继续</button>${blind?'<button class="btn ghost" id="peek">👀 字幕</button>':''}</div></div>
+    <div class="ctrl"><button class="btn" id="play">▶ 从头播放</button><button class="btn ghost" id="pause">⏸ 暂停</button><button class="btn ghost" id="resume">⏯ 继续</button>${slowBtn()}${blind?'<button class="btn ghost" id="peek">👀 字幕</button>':''}</div></div>
     <div class="rcol">${blind ? `<h4>这一集的人物</h4><div class="roles">${cast.map(r=>`<button>${avatar(r)} ${NAMES[r]}</button>`).join("")}</div><p class="tip" style="padding:0 6px">第一遍不看字，只看图和听声音，猜猜故事讲了什么。听不懂的地方没关系，下一步会有字幕。</p>`
       : `<h4>台词（点一句可以重听）</h4><div class="lines">${L.map((l,n)=>`<div class="ln" data-n="${n}"><span class="who">${NAMES[l.spk]}</span><span class="en">${esc(l.txt)}</span></div>`).join("")}</div>`}</div></div>`;
   const box = $("#stage"); drawStage(box, e, 0, null);
@@ -1451,7 +1543,7 @@ function lineRunner(body, e, done, role){
   let mine = new Set(role ? ((SES && SES.roles) ? SES.roles.filter(r=>roles.includes(r)).slice(0,MAXR) : []) : []); if (role && !mine.size) mine.add(roles[0]);
   let playing = false;
   body.innerHTML = `<div class="split"><div class="lcol">` + stageHTML() + `<div class="sub" id="sub"><div class="who"></div><div class="en">${role?"选好角色，按 ▶ 开始":"按 ▶ 开始，每句听完大声跟读"}</div><div class="cn"></div></div>
-    <div class="ctrl"><button class="btn" id="go">▶ 开始${role?"表演":"跟读"}</button><button class="btn ghost" id="stop">⏹ 停止</button><span class="yourturn" id="tm" style="min-width:200px;align-self:center"></span><span class="starbox" id="starbox"></span></div>
+    <div class="ctrl"><button class="btn" id="go">▶ 开始${role?"表演":"跟读"}</button><button class="btn ghost" id="stop">⏹ 停止</button>${slowBtn()}<span class="yourturn" id="tm" style="min-width:200px;align-self:center"></span><span class="starbox" id="starbox"></span></div>
     <div class="turn" id="turn"></div></div>
     <div class="rcol">` + (role ? `<h4>选角色（最多 ${MAXR} 个，已选 <span id="rn">${mine.size}</span> 个）</h4><p class="tip" style="margin:0 6px 10px">点一下选中、再点一下取消。轮到选中的角色说话时声音会停下来，换你来说！两个孩子可以各演一个，旁白和其他角色由 iPad 来演。演的时候不能换，按 ⏹ 停止后再换。</p><p class="rhint" id="rhint"></p><div class="roles">${roles.map(r=>`<button data-r="${r}" class="${mine.has(r)?'on':''}">${avatar(r)} ${NAMES[r]} <small style="margin-left:auto;color:var(--mut)">${cnt[r]} 句</small></button>`).join("")}</div>`
       : `<h4>逐句跟读</h4><div class="lines">${L.map((l,n)=>`<div class="ln" data-n="${n}"><span class="who">${NAMES[l.spk]}</span><span class="en">${esc(l.txt)}</span></div>`).join("")}</div>`) + `</div></div>`;
@@ -1582,7 +1674,7 @@ function stepGram(body, e, done, opts){
       <div class="gopts">${order.map(i=>`<button class="gopt en" data-i="${i}">${esc(opts[i])}</button>`).join("")}</div>
       <div id="gfb" class="gfb"></div></div>`;
     let ansd=false;
-    W().querySelectorAll(".gopt").forEach(b=>b.onclick=async()=>{ if(ansd) return; ansd=true; const i=+b.dataset.i; tfOk = i===ans;
+    W().querySelectorAll(".gopt").forEach(b=>b.onclick=async()=>{ if(ansd) return; ansd=true; const i=+b.dataset.i; tfOk = i===ans; react(tfOk?"ok":"no");
       if (tfOk){ b.classList.add("ok"); tone(true); addStars(2); $("#gfb").innerHTML=`<b style="color:var(--ok)">✓ 对了！</b>`; }
       else { b.classList.add("bad"); W().querySelector(`.gopt[data-i="${ans}"]`).classList.add("ok"); tone(false); $("#gfb").innerHTML=`<b style="color:var(--bad)">绿色的才对，听一遍</b>`; }
       await playG(opts[ans]); if(!alive(my)) return;
@@ -1637,14 +1729,29 @@ function vGram(){
 }
 
 // 6. 小测
+// 听台词出题：直接用故事里的原声，不用另外录音。opts 第 0 个是正确答案
+function earQs(e, n){
+  const L=storyLines(e).filter(l=>l.spk!=="N"), cast=[...new Set(L.map(l=>l.spk))], words=l=>l.txt.split(/\s+/).length, used=new Set(), out=[];
+  const take=f=>{ const x=shuffle(L.filter(l=>!used.has(l) && f(l)))[0]; if(x) used.add(x); return x; };
+  const cnt={}; L.forEach(l=>cnt[l.txt]=(cnt[l.txt]||0)+1);
+  for (let k=0;k<n;k++){
+    if (cast.length>=3){ const l=take(l=>words(l)>=4 && cnt[l.txt]===1); if(l) out.push({t:"ear", k:"who", l, opts:[l.spk, ...shuffle(cast.filter(c=>c!==l.spk)).slice(0,2)]}); }
+    const l2=take(l=>words(l)>=4 && words(l)<=12 && cnt[l.txt]===1); if(l2){ const near=L.filter(x=>x.txt!==l2.txt && words(x)>=3).sort((a,b)=>Math.abs(words(a)-words(l2))-Math.abs(words(b)-words(l2))).slice(0,6); const o=[...new Set(shuffle(near).map(x=>x.txt))].slice(0,2); if(o.length===2) out.push({t:"ear", k:"pick", l:l2, opts:[l2.txt, ...o]}); }
+    const bg={}; e.scenes.forEach((x,i)=>{ (bg[x.bg]=bg[x.bg]||[]).push(i); });
+    if (k===0 && Object.keys(bg).length>=3){ const l=take(l=>words(l)>=4 && cnt[l.txt]===1 && bg[e.scenes[l.i].bg].length===1) ; if(l) out.push({t:"ear", k:"scene", l, opts:[l.i, ...shuffle(Object.entries(bg).filter(([b])=>b!==e.scenes[l.i].bg).map(([b,v])=>v[0])).slice(0,2)]}); }
+  }
+  return out;
+}
 function stepQuiz(body, e, done){
-  // 前 5 题考故事有没有听懂；后面是句型题：本集学过的句型 + 到期复习的旧句型
+  // 前面考听力：A 天听问题选答案；B 天换成听台词的题（谁说的、哪一幕、听到的是哪句）和 A 天没考过的问题。后面是句型题：本集学过的句型 + 到期复习的旧句型
   const GQ = SES ? gramQuiz(e) : [];
   const KQ = SES ? kdReview(SES.d, 2) : [];
   const shortQ = SES && SES.steps.some(x=>x==="kd"||x==="kdt");   // 有考点的日子，故事题只做 3 道，总时间不变
-  const Q = e.quiz.slice(0, shortQ?3:e.quiz.length).map((q,i)=>({t:"story", q, i})).concat(GQ.map(x=>({t:"gram", x}))).concat(KQ.map(x=>({t:"kd", x})));
+  const B = SES && dayInfo(SES.d).part==="B", story=e.quiz.map((q,i)=>({t:"story", q, i}));
+  const LQ = B ? story.slice(3).concat(earQs(e, shortQ?1:2)) : story.slice(0, shortQ?3:e.quiz.length);
+  const Q = LQ.concat(GQ.map(x=>({t:"gram", x}))).concat(KQ.map(x=>({t:"kd", x})));
   const N = Q.length;
-  const Z = {i:0, right:0, order:Q.map(o=>shuffle((o.t==="story"?o.q.opts:o.t==="gram"?o.x.g.fill[1]:[]).map((_,m)=>m)))};
+  const Z = {i:0, right:0, order:Q.map(o=>shuffle((o.t==="story"?o.q.opts:o.t==="ear"?o.opts:o.t==="gram"?o.x.g.fill[1]:[]).map((_,m)=>m)))};
   const draw = ()=>{
     if (Z.i>=N){ const all=Z.right===N; body.innerHTML = `<div class="card center"><div style="font-size:64px">${all?"🏆":Z.right>=N*0.6?"🌟":"💪"}</div><div class="big">${Z.right} / ${N}</div><div class="tip">${all?"全对！":"没关系，错的句型过几天还会再考"}</div><div class="ctrl"><button class="btn ghost" id="again">再做一次</button></div></div>`; const r=rec(SES.d); r.q=Math.max(r.q||0,Z.right); save(ST); done(); $("#again").onclick=()=>stepQuiz(body,e,()=>{}); return; }
     const o=Q[Z.i];
@@ -1660,20 +1767,36 @@ function stepQuiz(body, e, done){
         <div class="gopts">${Z.order[Z.i].map(m=>`<button class="gopt en" data-m="${m}">${esc(opts[m])}</button>`).join("")}</div><div id="fb" style="min-height:40px;margin-top:10px;font-size:20px"></div></div>`;
       let ansd=false;
       body.querySelectorAll(".gopt").forEach(b=>b.onclick=async()=>{ if(ansd) return; ansd=true; const m=+b.dataset.m, ok=m===ans;
-        if(ok){ b.classList.add("ok"); Z.right++; tone(true); $("#fb").innerHTML='<b style="color:var(--ok)">✔ 答对了！</b>'; }
+        react(ok?"ok":"no"); if(ok){ b.classList.add("ok"); Z.right++; tone(true); $("#fb").innerHTML='<b style="color:var(--ok)">✔ 答对了！</b>'; }
         else { b.classList.add("bad"); body.querySelector(`.gopt[data-m="${ans}"]`).classList.add("ok"); tone(false); $("#fb").innerHTML=`<b style="color:var(--bad)">正确的是绿色的</b><div class="tip">💡 ${esc(g.tip)}</div>`; }
         const sl=body.querySelector(".slot.blank"); if(sl){ sl.textContent=opts[ans]; sl.classList.remove("blank"); }
         gramReviewed(o.x, ok); await sleep(ok?1300:3200); Z.i++; draw(); });
       return;
     }
+    if (o.t==="ear"){
+      const hear=()=>playRange(e.ep, o.l.start, o.l.start+o.l.dur);
+      const opt=m=>{ const x=o.opts[m]; return o.k==="who" ? `<button class="qopt who" data-m="${m}">${avatar(x)}<span class="en">${NAMES[x]}</span></button>` : o.k==="scene" ? `<button class="qopt sc" data-m="${m}"><span class="th">${ART.scene(e.scenes[x],null)}</span></button>` : `<button class="qopt en" data-m="${m}">${esc(x)}</button>`; };
+      body.innerHTML = `<div class="card center"><div class="tip">第 ${Z.i+1} / ${N} 题 <span class="chip gq">听台词</span></div><div class="ctrl"><button class="btn" id="hq">🔊 再听一遍</button></div>
+        <div class="qtxt">${{who:"这句话是谁说的？",scene:"这句话在哪一幕？",pick:"你听到的是哪一句？"}[o.k]}</div>
+        <div class="qopts ${o.k==="pick"?"col":""}">${Z.order[Z.i].map(opt).join("")}</div><div id="fb" style="min-height:56px;margin-top:10px;font-size:20px"></div></div>`;
+      $("#hq").onclick=hear; hear();
+      let ansd=false;
+      body.querySelectorAll(".qopt").forEach(b=>b.onclick=async()=>{ if(ansd) return; ansd=true; const ok=+b.dataset.m===0; react(ok?"ok":"no"); tone(ok);
+        if(ok){ b.classList.add("ok"); Z.right++; } else { b.classList.add("bad"); body.querySelector('.qopt[data-m="0"]').classList.add("ok"); }
+        $("#fb").innerHTML=`<b style="color:var(${ok?"--ok":"--bad"})">${ok?"✔ 答对了！":"绿色的才对"}</b> <span class="en">${NAMES[o.l.spk]}：${esc(o.l.txt)}</span>`;
+        await sleep(500); await hear(); await sleep(ok?700:1500); if(!body.isConnected) return; Z.i++; draw(); });
+      return;
+    }
     const q=o.q, qi=o.i;
     body.innerHTML = `<div class="card center"><div class="tip">第 ${Z.i+1} / ${N} 题</div><div class="ctrl"><button class="btn" id="hq">🔊 听问题</button></div>
-      <div class="en" style="font-size:28px;margin-top:6px">${esc(q.q)}</div><div class="tip">${q.cn}</div>
+      <div id="qt"><div class="qhid">先听，不看字。<button class="btn ghost sm" id="qpeek">听不懂，看题目</button></div></div>
       <div class="qopts">${Z.order[Z.i].map(m=>{ const op=q.opts[m], sp=op.indexOf(" "); return `<button class="qopt" data-m="${m}"><span class="e">${EI(op.slice(0,sp))}</span><span class="en">${esc(op.slice(sp+1))}</span></button>`; }).join("")}</div><div id="fb" style="min-height:40px;margin-top:10px;font-size:20px"></div></div>`;
     $("#hq").onclick = ()=>playKey(e.ep,"q"+qi);
+    const showQ = cn=>{ $("#qt").innerHTML=`<div class="qtxt en">${esc(q.q)}</div>${cn?`<div class="tip">${q.cn}</div>`:""}`; };
+    $("#qpeek").onclick = ()=>{ showQ(false); playKey(e.ep,"q"+qi); };
     playKey(e.ep,"q"+qi);
     let ansd=false;
-    body.querySelectorAll(".qopt").forEach(b=>b.onclick=async()=>{ if(ansd) return; ansd=true; const m=+b.dataset.m;
+    body.querySelectorAll(".qopt").forEach(b=>b.onclick=async()=>{ if(ansd) return; ansd=true; const m=+b.dataset.m; showQ(true); react(m===q.a?"ok":"no"); tone(m===q.a);
       if (m===q.a){ b.classList.add("ok"); Z.right++; $("#fb").innerHTML='<b style="color:var(--ok)">✔ 答对了！</b>'; }
       else { b.classList.add("bad"); body.querySelector(`.qopt[data-m="${q.a}"]`).classList.add("ok"); $("#fb").innerHTML='<b style="color:var(--bad)">正确答案是绿色的那个</b>'; }
       await playKey(e.ep,"a"+qi); await sleep(700); Z.i++; draw(); });
@@ -1693,30 +1816,35 @@ function stepGame(body, e, done){
     const hear = ()=>playKey(q.ep,"w"+q.k); $("#hear").onclick=hear; hear();
     let ans=false;
     body.querySelectorAll(".qopt").forEach(b=>b.onclick=async()=>{ if(ans) return; ans=true; const o=opts[+b.dataset.n];
+      tone(o===q); react(o===q?"ok":"no");
       if (o===q){ b.classList.add("ok"); right++; } else { b.classList.add("bad"); body.querySelectorAll(".qopt")[opts.indexOf(q)].classList.add("ok"); }
       await playKey(q.ep,"w"+q.k); await sleep(600); i++; draw(); });
   };
   draw();
 }
 // 0. 早餐磨耳朵：一点开始，全程自动，不需要互动
-// 早餐磨耳朵播放列表：今天的故事最多 2 遍；其余是新故事（姊妹故事）、拓展词、考点例句和按间隔复习的旧故事
-function showItems(e){
-  const n=e.ep, out=[], add=(type,x)=>{ if(x) out.push({type, e:x}); }, st=m=>m>=1&&m<=EPS.length?EPS[m-1]:null, ss=m=>SISM[m]||null;
+// 早餐磨耳朵播放列表。同一集的两天（A 新故事日、B 复习日）内容一样重要的只有“核心”：今天的单词、故事、新故事、句型、考点；
+// 核心之外插进以前的故事（按间隔复习）和后面 6 集的预听，两天各拿一半，所以两天听到的不一样。
+// 前几集以前的故事还不够多，全靠预听补，免得一个故事反复听七八遍。
+function showItems(e, part){
+  const n=e.ep, B=part==="B", out=[], seen={}, st=m=>m>=1&&m<=EPS.length?EPS[m-1]:null, ss=m=>SISM[m]||null;
+  const add=(type,x,k)=>{ if(!x&&!k) return; out.push(k?{type,k}:{type,e:x,pre:type==="story"&&(x.ep>100?x.base:x.ep)>n}); };
   const kdNow=KDS.filter(k=>k.ep<=n), kdCur=kdNow.filter(k=>k.ep===n), kdOld=kdNow.filter(k=>k.ep<n);
-  add("words", e); add("story", e); add("ext", ss(n)); add("story", ss(n)); add("pats", e);
-  (kdCur.length?kdCur:kdNow.slice(-1)).forEach(k=>out.push({type:"kd", k}));
-  add("story", st(n-1)); add("story", ss(n-1)); add("story", e); add("words", st(n-1));
-  const DUR={story:95, words:60, ext:28, pats:35, kd:55};
-  const total=()=>out.reduce((a,x)=>a+(x.e&&x.e.ep>100&&x.type==="story"?70:DUR[x.type]),0);
-  const offs=[...new Set([3,7,14,2,5,10,21,30,4,6,9,12,17,25,35,40,8,11,13,15,16,18,19,20,22,23,24,26,27,28,29,31,32,33,34,36,37,38,39,41,42,43,44])].filter(o=>n-o>=1);
-  let t=0, sis2=false;
-  for (const o of offs){ if (total()>=50*60) break;
-    add("story", st(n-o));
-    if (t%2===0) add("story", ss(n-o)); else add("ext", ss(n-o));
-    if (kdOld.length && t%2===1) out.push({type:"kd", k:kdOld[((SES?SES.d:n)*3+t)%kdOld.length]});
-    if (!sis2 && t===2){ add("story", ss(n)); sis2=true; }
-    t++; }
-  if (!sis2) add("story", ss(n));
+  const kds=()=>(kdCur.length?kdCur:kdNow.slice(-1)).forEach(k=>add("kd",null,k));
+  if (!B){ add("words",e); add("story",e); add("ext",ss(n)); add("story",ss(n)); add("pats",e); kds(); }
+  else   { add("story",ss(n)); add("pats",e); add("story",e); kds(); add("words",e); add("ext",ss(n)); }
+  // 以前的：间隔 1、3、7、14 天左右的在前；奇偶位交替给 A、B
+  const offs=[1,3,7,14,2,5,10,21,30,4,6,9,12,17,25,35,40,8,11,13,15,16,18,19,20,22,23,24,26,27,28,29,31,32,33,34,36,37,38,39,41,42,43,44].filter(o=>n-o>=1);
+  const old=[]; offs.forEach((o,i)=>{ const x=(i%2===0)!==B; old.push(x?st(n-o):ss(n-o)); }); const old2=[]; offs.forEach((o,i)=>{ const x=(i%2===0)!==B; old2.push(x?ss(n-o):st(n-o)); });
+  const pre=[], pre2=[]; for(let k=1;k<=6;k++){ const x=(k%2===1)!==B; pre.push(x?st(n+k):ss(n+k)); pre2.push(x?ss(n+k):st(n+k)); }
+  const F=old.concat(pre,old2,pre2).filter(Boolean), CORE=B?[["story",e],["story",ss(n)],["words",e]]:[["story",ss(n)],["story",e],["pats",e]];
+  const total=()=>out.reduce((a,x)=>a+itemDur(x),0); let t=0, c=0;
+  while (total()<45*60 && F.length){
+    const f=F[t%F.length]; if (t<F.length || f.ep%100!==n) add("story",f);
+    if (t%5===2 && kdOld.length) add("kd",null,kdOld[((SES?SES.d:n)*3+t)%kdOld.length]);
+    else if (t%5===4){ const p=st(n-1-(t/5|0)); if(p) add(B?"pats":"words",p); }
+    if (t%4===3 && c<CORE.length*2){ const [ty,x]=CORE[c++%CORE.length]; add(ty,x); }
+    t++; if (t>200) break; }
   return out;
 }
 // 每一段大约多长（秒）：故事按真实长度，单词、句型、考点按条数估
@@ -1727,8 +1855,8 @@ function itemDur(it){
   return Math.max(10, n * (it.type==="pats" ? 7 : 5));
 }
 function stepShow(body, e, done){
-  const items = showItems(e);
-  const label = it => it.type==="story" ? (it.e.ep>100?`新故事《${it.e.title}》`:`故事《${it.e.title}》`) : it.type==="words" ? `第 ${it.e.ep} 集单词` : it.type==="ext" ? `第 ${it.e.base} 集拓展词` : it.type==="kd" ? `考点：${it.k.t}` : `第 ${it.e.ep} 集句型`;
+  const items = showItems(e, dayInfo(SES.d).part);
+  const label = it => it.type==="story" ? (it.pre?"预听":it.e.ep>100?"新故事":"故事")+`《${it.e.title}》` : it.type==="words" ? `第 ${it.e.ep} 集单词` : it.type==="ext" ? `第 ${it.e.base} 集拓展词` : it.type==="kd" ? `考点：${it.k.t}` : `第 ${it.e.ep} 集句型`;
   body.innerHTML = `<div class="show">` + stageHTML() + `<div class="sub" id="sub"><div class="who"></div><div class="en">吃早饭的时候听，不用操作，点一下就开始 🍳</div><div class="cn">会自动循环播放到满 40 分钟，然后自动打卡</div></div>
     <div class="pctl">
       <div class="seek" id="seek" role="slider" aria-label="播放进度，拖动换位置" tabindex="0"><div class="seg">${items.map((it,i)=>`<i class="t-${it.type}" style="flex:${itemDur(it)}"></i>`).join("")}</div><div class="fill" id="seekfill"></div><b class="knob" id="knob"></b><span class="tip" id="seektip"></span></div>
@@ -1857,7 +1985,7 @@ function stepLoop(body, e, done){
 
 try{ go("home"); }catch(err){ diag("home: "+(err&&err.message)); }
 </script>
-<script>window.addEventListener("load",function(){var s=document.createElement("script");s.src="../assets/stage.b3665bd246.js";s.onerror=function(){window.LBStageError&&LBStageError(new Error("stage.js 没有下载下来"))};document.head.appendChild(s);});</script>
+<script>window.addEventListener("load",function(){var s=document.createElement("script");s.src="../assets/stage.cfd309b37e.js";s.onerror=function(){window.LBStageError&&LBStageError(new Error("stage.js 没有下载下来"))};document.head.appendChild(s);});</script>
 <script>
 window.__api = {
   // 早晚各走各的：早上听下一个没听的；晚上练下一个没练的（不超过早上）；今天做完的那一天保持显示“完成”
@@ -1868,6 +1996,8 @@ window.__api = {
     return today || next; },
   // 跳到某一天开始学（只往后跳）
   epOf(d){ return dayInfo(d).ep.ep; },
+  setStart(v){ ST.start=v; save(ST); },
+  restart(){ ST.old=(ST.old||[]).concat([{t:ymdL(), cur:ST.cur, from:ST.from||1, rec:ST.rec, gram:ST.gram, kd:ST.kd, kdx:ST.kdx}]).slice(-3); ST.rec={}; delete ST.gram; delete ST.kd; delete ST.kdx; ST.cur=1; ST.from=1; SES=null; save(ST); go("home"); },
   jump(d){ d=Math.max(1, Math.min(TOTAL, d)); ST.from=d; ST.cur=d; save(ST); try{ hstat(); }catch(e){} return d; },
   slot(kind){ const d=this.pick(kind), I=dayInfo(d), r=rec(d), e=I.ep, K=kind==="m"?"md":"ed";
     return {day:d, ep:e.ep, title:e.title, cn:e.cn, done:!!r[K], man:!!r[K+"man"], t:r[kind]||0, steps:plan(d,kind).map(s=>STEP_NAMES[s])}; },
@@ -1888,7 +2018,7 @@ window.__api = {
     let sc=e.scenes[0];
     if (kind==="e") sc=e.scenes.find(z=>z.bg==="night") || {bg:"night", who:(e.scenes.find(z=>z.who)||{}).who||"", props:"🌙 84 18 8"};
     return ART.scene(sc,null); }catch(err){ return ""; } },
-  leave(){ stopAudio(); if(SES){ SES=null; } const o=document.getElementById("ov"); if(o) o.remove(); },
+  leave(){ stopAudio(); buddyShow(false); if(SES){ SES=null; } const o=document.getElementById("ov"); if(o) o.remove(); },
   busy(){ return !!SES; }, current(){ return SES ? "ses" : VIEW; }
 };
 </script></body>

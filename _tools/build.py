@@ -2,10 +2,11 @@
 """Rebuild the two per-child pages of 英语日课 from the latest merged site.
 
 Usage:
-    python3 _tools/build.py SRC_DIR [REPO_DIR]
+    python3 _tools/build.py [SRC_DIR] [REPO_DIR]
 
-SRC_DIR   folder of the latest merged web version, the same folder that is
-          published as the claude.ai artifact 「心远和悠然的英语日课」:
+SRC_DIR   folder of the latest merged web version (default: _tools/src, which
+          has only index.html and lb.html; audio/ and assets/ then stay as
+          they are in the repo):
             index.html   outer page (今日 / 抄写默写), loads lb.html in an iframe
             lb.html      听力营
             assets/      big files with a content hash in the name
@@ -17,8 +18,8 @@ REPO_DIR  checkout of github.com/qinxiaomiaomiaomiao-creator/english-daily
 What it writes into REPO_DIR (nothing else is touched, .git is kept):
     index.html            chooser page (秦心远 / 秦悠然)
     .nojekyll
-    audio/                replaced by SRC_DIR/audio
-    assets/               replaced by SRC_DIR/assets (shared by both children)
+    audio/, assets/       replaced by SRC_DIR/audio, SRC_DIR/assets when those
+                          folders exist (shared by both children)
     xinyuan/index.html, xinyuan/lb.html    秦心远's copy
     youran/index.html,  youran/lb.html     秦悠然's copy
 
@@ -132,10 +133,9 @@ a b{font-size:28px;font-weight:700}
 
 
 def main():
-    if len(sys.argv) < 2:
-        sys.exit(__doc__)
-    src_dir = sys.argv[1]
-    repo = sys.argv[2] if len(sys.argv) > 2 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    here = os.path.dirname(os.path.abspath(__file__))
+    src_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "src")
+    repo = sys.argv[2] if len(sys.argv) > 2 else os.path.dirname(here)
     read = lambda n: open(os.path.join(src_dir, n), encoding="utf-8").read()
     src, lb = read("index.html"), read("lb.html")
     for slug, name, short in KIDS:
@@ -145,7 +145,8 @@ def main():
         open(os.path.join(d, "lb.html"), "w", encoding="utf-8").write(build_lb(lb, slug))
     for sub in ("audio", "assets"):
         a_src, a_dst = os.path.join(src_dir, sub), os.path.join(repo, sub)
-        assert os.path.isdir(a_src), "missing %s/ in SRC_DIR" % sub
+        if not os.path.isdir(a_src):   # _tools/src has only the two pages: audio/ and assets/ are edited in place
+            continue
         shutil.rmtree(a_dst, ignore_errors=True)
         shutil.copytree(a_src, a_dst)
     open(os.path.join(repo, "index.html"), "w", encoding="utf-8").write(CHOOSER)

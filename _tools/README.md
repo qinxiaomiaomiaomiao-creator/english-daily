@@ -17,16 +17,14 @@
 1. 连接仓库（每个会话第一次时）：
    `add_repo(owner="qinxiaomiaomiaomiao-creator", repo="english-daily", access="push")`，
    然后按返回的提示 clone（仓库约 40 MB，大部分是音频）。
-2. 准备好最新的合并网页版文件夹 `SRC_DIR`（就是发布为 claude.ai 网页
-   「心远和悠然的英语日课」的那个文件夹）：`index.html`（外壳：今日、抄写默写）、
-   `lb.html`（听力营，外壳用 iframe 加载）、`assets/`（带哈希文件名的大文件：
-   动画引擎 stage.*.js、听力营数据 lbdata.*.js、字体）和 `audio/*.mp3`。
+2. 改源页面。源文件就在仓库里：`_tools/src/index.html`（外壳：今日、学习库、进度、
+   设置）和 `_tools/src/lb.html`（听力营）。`assets/`（带哈希文件名的大文件）和
+   `audio/*.mp3` 直接改仓库里的。不要直接改 `xinyuan/`、`youran/`，下次生成会被盖掉。
 3. 生成两份页面：
    ```bash
-   python3 _tools/build.py SRC_DIR .
+   python3 _tools/build.py
    ```
-   脚本会改写 `xinyuan/`（index.html、lb.html）、`youran/`、`audio/`、`assets/`、
-   `index.html`，其余不动。
+   （也可以 `python3 _tools/build.py SRC_DIR .`，从别处的合并版文件夹生成。）
    如果报 `expected exactly one ...`，说明源页面里被替换的那段代码变了：
    改 `_tools/build.py` 里对应的匹配串，不要跳过。
 4. 检查（至少做到）：本地起一个 `python3 -m http.server`，按
@@ -54,3 +52,18 @@
   文件名就变，浏览器可以放心缓存。
 - 自然拼读模块已去掉（2026-11-28），但 `phonics_v1` 记录保留在孩子 iPad 上，
   备份码里也带着；`audio/a8_*.mp3` 仍被抄写默写用来读单词，不要删。
+
+## 人物形象（2026-12 用 Blender 重做）
+
+- `assets/kid3d.*.js` + `kid3d-xinyuan.*.glb` / `kid3d-youran.*.glb`：两个孩子的实时 3D
+  形象（three.js）。`Kid3D.mount(元素, {kids, base, files, mouth, ontouch, onready, onfail})`，
+  返回的对象用 `play(孩子, 动作)`。画不出来时页面保留静态图 `kid-*.webp`。
+- `assets/cast/*.webp`：故事人物的动作图（4×3 格，每格 372×600），`.s.webp` 是单张缩略图；
+  用法在 `lb.html` 的 `CAST3D`。Ben 用心远，Lily 用悠然，左右各一套（`_l`）。换图后要改 `CAST_V`。
+- `assets/stage.*.js` 是打包好的动画引擎，在原包上打了补丁（人物、道具换成图片）。
+- `assets/kidsay.*.mp3`：“今日”页点人物时说的话，从故事录音里剪的。
+- 建模、渲染、打补丁的脚本在项目文件 `listening-camp/src-3d/`。
+
+## 听力营开始日期
+
+默认 `LB_START`（`index.html`），家长可在设置里改，存在 `lbcamp_v1` 的 `start`。
